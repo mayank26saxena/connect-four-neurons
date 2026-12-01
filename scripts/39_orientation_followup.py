@@ -153,7 +153,7 @@ def main():
     t0 = time.time()
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
-    model = ns.load_web_model(DEV)
+    model = ns.load_model(DEV)
     P = {}
     for sp in ("analysis", "val"):
         mv, _, ln = ns.load_games(sp, K["n_games"])

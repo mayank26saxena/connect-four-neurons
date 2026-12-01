@@ -20,7 +20,7 @@ import torch.nn.functional as F
 
 from . import config
 from . import engine as E
-from .model import C4Transformer, tokens_from_moves
+from .model import C4Transformer, load_checkpoint, tokens_from_moves
 
 ROOT = config.ROOT
 NS = Path(os.environ.get("NS_DIR", ROOT / "ns"))  # NS_DIR redirects the workspace (smoke tests)
@@ -31,6 +31,12 @@ DEV_SPLIT, TEST_SPLIT = "analysis", "val"
 
 
 # ---------------------------------------------------------------- model and data
+
+def load_model(device="cpu") -> C4Transformer:
+    """The model to analyse: the checkpoint at $C4N_MODEL (path relative to the repo) if set, else the main web export."""
+    p = os.environ.get("C4N_MODEL")
+    return load_checkpoint(ROOT / p, device).eval() if p else load_web_model(device)
+
 
 def load_web_model(device="cpu") -> C4Transformer:
     """The main model from its float16 web export (web/model.json + model.bin); weights are cast to float32."""

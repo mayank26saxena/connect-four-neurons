@@ -1,0 +1,573 @@
+{
+ "W1_seeds": {
+  "main_s2": {
+   "rates": {
+    "vertical": 0.9982600049714143,
+    "horizontal": 0.9482792918241496,
+    "diagonal": 0.9459777852574891,
+    "control": 0.9453333333333334
+   },
+   "gate": true,
+   "V": 39,
+   "V_compact": true,
+   "V_by_layer": {
+    "0": 2,
+    "1": 3,
+    "2": 4,
+    "3": 2,
+    "4": 2,
+    "5": 26
+   },
+   "R": 26,
+   "alarm_share": 1.0,
+   "gathering_head": [
+    0,
+    6
+   ],
+   "N80": {
+    "vertical": 2100,
+    "horizontal": 340,
+    "diagonal": 1000
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "N80_over_D80": {
+    "vertical": 105.0,
+    "horizontal": 8.5,
+    "diagonal": 16.666666666666668
+   },
+   "readout_drop_vertical": 0.28486204325130493,
+   "random_readout_drop_vertical": -0.00012428535918473926,
+   "switches": {
+    "none": {
+     "vertical": 0.9982600049714143,
+     "horizontal": 0.9482792918241496,
+     "diagonal": 0.9459777852574891,
+     "control": 0.9453333333333334
+    },
+    "head": {
+     "vertical": 0.5431270196370868,
+     "horizontal": 0.92102645713149,
+     "diagonal": 0.9274654998317065,
+     "control": 0.8693333333333333
+    },
+    "directions": {
+     "vertical": 0.7531692766592095,
+     "horizontal": 0.8625422717326438,
+     "diagonal": 0.8719286435543588,
+     "control": 0.878
+    },
+    "readout": {
+     "vertical": 0.7133979617201094,
+     "horizontal": 0.9456932564153571,
+     "diagonal": 0.9306630764052508,
+     "control": 0.876
+    }
+   }
+  },
+  "main_s3": {
+   "rates": {
+    "vertical": 0.998011434253045,
+    "horizontal": 0.9478814402227969,
+    "diagonal": 0.9464826657691013,
+    "control": 0.9416666666666667
+   },
+   "gate": true,
+   "V": 39,
+   "V_compact": true,
+   "V_by_layer": {
+    "0": 3,
+    "1": 3,
+    "2": 5,
+    "3": 1,
+    "4": 3,
+    "5": 24
+   },
+   "R": 24,
+   "alarm_share": 1.0,
+   "gathering_head": [
+    0,
+    6
+   ],
+   "N80": {
+    "vertical": 2000,
+    "horizontal": 260,
+    "diagonal": 440
+   },
+   "D80": {
+    "vertical": 15,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "N80_over_D80": {
+    "vertical": 133.33333333333334,
+    "horizontal": 6.5,
+    "diagonal": 7.333333333333333
+   },
+   "readout_drop_vertical": 0.24011931394481723,
+   "random_readout_drop_vertical": -0.00012428535918473926,
+   "switches": {
+    "none": {
+     "vertical": 0.998011434253045,
+     "horizontal": 0.9478814402227969,
+     "diagonal": 0.9464826657691013,
+     "control": 0.9416666666666667
+    },
+    "head": {
+     "vertical": 0.6369624658215263,
+     "horizontal": 0.9371394469862742,
+     "diagonal": 0.9326825984516998,
+     "control": 0.8913333333333333
+    },
+    "directions": {
+     "vertical": 0.6829480487198608,
+     "horizontal": 0.9080962800875274,
+     "diagonal": 0.8779872096937058,
+     "control": 0.8776666666666667
+    },
+    "readout": {
+     "vertical": 0.7578921203082277,
+     "horizontal": 0.940521185597772,
+     "diagonal": 0.9294850218781555,
+     "control": 0.8736666666666667
+    }
+   }
+  }
+ },
+ "W2_ladder": {
+  "64": {
+   "model": "L6d64",
+   "rates": {
+    "vertical": 0.9982600049714143,
+    "horizontal": 0.9140640541078178,
+    "diagonal": 0.8675530124537193,
+    "control": 0.8643333333333333
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 16,
+    "horizontal": 130,
+    "diagonal": 360
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "N80_over_D80": {
+    "vertical": 0.8,
+    "horizontal": 3.25,
+    "diagonal": 6.0
+   },
+   "E_all_val": {
+    "vertical": 0.9399809837341309,
+    "horizontal": 0.9263705611228943,
+    "diagonal": 0.9304057955741882
+   }
+  },
+  "128": {
+   "model": "L6d128",
+   "rates": {
+    "vertical": 0.9973900074571216,
+    "horizontal": 0.9540481400437637,
+    "diagonal": 0.9506900033658701,
+    "control": 0.9196666666666666
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 45,
+    "horizontal": 210,
+    "diagonal": 320
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "N80_over_D80": {
+    "vertical": 2.25,
+    "horizontal": 5.25,
+    "diagonal": 5.333333333333333
+   },
+   "E_all_val": {
+    "vertical": 0.9854468107223511,
+    "horizontal": 0.9718224406242371,
+    "diagonal": 0.9721699953079224
+   }
+  },
+  "192": {
+   "model": "L6d192",
+   "rates": {
+    "vertical": 0.9981357196122297,
+    "horizontal": 0.9528545852397056,
+    "diagonal": 0.9442948502187816,
+    "control": 0.939
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 200,
+    "horizontal": 200,
+    "diagonal": 430
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "N80_over_D80": {
+    "vertical": 10.0,
+    "horizontal": 5.0,
+    "diagonal": 7.166666666666667
+   },
+   "E_all_val": {
+    "vertical": 0.9922927618026733,
+    "horizontal": 0.9856207370758057,
+    "diagonal": 0.9847730994224548
+   }
+  },
+  "256": {
+   "model": "main",
+   "rates": {
+    "vertical": 0.9991300024857072,
+    "horizontal": 0.9486771434255022,
+    "diagonal": 0.9454729047458769,
+    "control": 0.9476666666666667
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 3000,
+    "horizontal": 290,
+    "diagonal": 770
+   },
+   "D80": {
+    "vertical": 15,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "N80_over_D80": {
+    "vertical": 200.0,
+    "horizontal": 7.25,
+    "diagonal": 12.833333333333334
+   },
+   "E_all_val": {
+    "vertical": 0.9918796420097351,
+    "horizontal": 0.9855509996414185,
+    "diagonal": 0.9925810694694519
+   }
+  },
+  "512": {
+   "model": "L6d512",
+   "rates": {
+    "vertical": 0.9993785732040765,
+    "horizontal": 0.9500696240302368,
+    "diagonal": 0.9429485021878156,
+    "control": 0.953
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 8400,
+    "horizontal": 420,
+    "diagonal": 1500
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "N80_over_D80": {
+    "vertical": 420.0,
+    "horizontal": 10.5,
+    "diagonal": 25.0
+   },
+   "E_all_val": {
+    "vertical": 0.994759202003479,
+    "horizontal": 0.9982904195785522,
+    "diagonal": 0.9991132616996765
+   }
+  }
+ },
+ "W2_spearman_width_vs_ratio": {
+  "vertical": {
+   "n": 5,
+   "rho": 0.9999999999999999,
+   "points": [
+    [
+     64,
+     0.8
+    ],
+    [
+     128,
+     2.25
+    ],
+    [
+     192,
+     10.0
+    ],
+    [
+     256,
+     200.0
+    ],
+    [
+     512,
+     420.0
+    ]
+   ]
+  },
+  "horizontal": {
+   "n": 5,
+   "rho": 0.8999999999999998,
+   "points": [
+    [
+     64,
+     3.25
+    ],
+    [
+     128,
+     5.25
+    ],
+    [
+     192,
+     5.0
+    ],
+    [
+     256,
+     7.25
+    ],
+    [
+     512,
+     10.5
+    ]
+   ]
+  },
+  "diagonal": {
+   "n": 5,
+   "rho": 0.8999999999999998,
+   "points": [
+    [
+     64,
+     6.0
+    ],
+    [
+     128,
+     5.333333333333333
+    ],
+    [
+     192,
+     7.166666666666667
+    ],
+    [
+     256,
+     12.833333333333334
+    ],
+    [
+     512,
+     25.0
+    ]
+   ]
+  }
+ },
+ "w7_opposite": true,
+ "W3_crossings": {
+  "block_vertical": {
+   "50": 16.759711015199848,
+   "90": 375.7839721254355
+  },
+  "block_horizontal": {
+   "50": 288.74999999999994,
+   "90": 1179.6511627906962
+  },
+  "block_diagonal": {
+   "50": 24.800360638845955,
+   "90": 1479.811320754717
+  },
+  "agree_control": {
+   "50": 61.03896103896105,
+   "90": 1899.9999999999995
+  },
+  "a_board": {
+   "50": 797.3373762258965,
+   "90": 1816.9581562602152
+  },
+  "b_l0h2": {
+   "50": 446.02056744310323,
+   "90": 566.5027125228232
+  },
+  "c1_final_dirs": {
+   "50": 1013.2225709021334,
+   "90": 1993.559246381288
+  },
+  "c2_refit_dirs": {
+   "50": 481.9752036031857,
+   "90": 783.356902494258
+  },
+  "d_alarm_aligned": {
+   "50": 35.41666666666666,
+   "90": 144.9999999999997
+  },
+  "d_alarm_act": {
+   "50": 1393.2287849338493,
+   "90": 3219.7360065595826
+  }
+ },
+ "W3_block_vertical_50": 16.759711015199848,
+ "W3_posthoc_last_col": [
+  {
+   "step": 0,
+   "vertical_plays_last_col": 0.08650260999254288,
+   "horizontal_plays_last_col": 0.1275114382335389,
+   "control_plays_last_col": 0.08666666666666667,
+   "vertical_block": 0.1111111111111111
+  },
+  {
+   "step": 25,
+   "vertical_plays_last_col": 0.7740492170022372,
+   "horizontal_plays_last_col": 0.8155957827730257,
+   "control_plays_last_col": 0.6836666666666666,
+   "vertical_block": 0.7734277902063137
+  },
+  {
+   "step": 50,
+   "vertical_plays_last_col": 0.6337310464827244,
+   "horizontal_plays_last_col": 0.7296598368808435,
+   "control_plays_last_col": 0.527,
+   "vertical_block": 0.6337310464827244
+  },
+  {
+   "step": 100,
+   "vertical_plays_last_col": 0.7421078796917723,
+   "horizontal_plays_last_col": 0.7039984085935946,
+   "control_plays_last_col": 0.5406666666666666,
+   "vertical_block": 0.7412378821774795
+  },
+  {
+   "step": 150,
+   "vertical_plays_last_col": 0.7375093214019388,
+   "horizontal_plays_last_col": 0.7041973343942709,
+   "control_plays_last_col": 0.5276666666666666,
+   "vertical_block": 0.7363907531692767
+  },
+  {
+   "step": 200,
+   "vertical_plays_last_col": 0.7638578175490928,
+   "horizontal_plays_last_col": 0.6797294609110802,
+   "control_plays_last_col": 0.5213333333333333,
+   "vertical_block": 0.7634849614715387
+  },
+  {
+   "step": 300,
+   "vertical_plays_last_col": 0.8298533432761621,
+   "horizontal_plays_last_col": 0.6262184205291427,
+   "control_plays_last_col": 0.49633333333333335,
+   "vertical_block": 0.8292319164802386
+  },
+  {
+   "step": 400,
+   "vertical_plays_last_col": 0.935868754660701,
+   "horizontal_plays_last_col": 0.5872289635965785,
+   "control_plays_last_col": 0.4756666666666667,
+   "vertical_block": 0.9362416107382551
+  },
+  {
+   "step": 600,
+   "vertical_plays_last_col": 0.978871488938603,
+   "horizontal_plays_last_col": 0.556594390292421,
+   "control_plays_last_col": 0.44033333333333335,
+   "vertical_block": 0.9791200596569725
+  },
+  {
+   "step": 800,
+   "vertical_plays_last_col": 0.9915485955754412,
+   "horizontal_plays_last_col": 0.5361050328227571,
+   "control_plays_last_col": 0.403,
+   "vertical_block": 0.99204573701218
+  },
+  {
+   "step": 1000,
+   "vertical_plays_last_col": 0.996395724583644,
+   "horizontal_plays_last_col": 0.5130296399443007,
+   "control_plays_last_col": 0.38366666666666666,
+   "vertical_block": 0.9971414367387522
+  },
+  {
+   "step": 1500,
+   "vertical_plays_last_col": 0.9968928660203829,
+   "horizontal_plays_last_col": 0.4722498508056495,
+   "control_plays_last_col": 0.3413333333333333,
+   "vertical_block": 0.997638578175491
+  },
+  {
+   "step": 2000,
+   "vertical_plays_last_col": 0.9973900074571216,
+   "horizontal_plays_last_col": 0.4573304157549234,
+   "control_plays_last_col": 0.33566666666666667,
+   "vertical_block": 0.9981357196122297
+  },
+  {
+   "step": 3000,
+   "vertical_plays_last_col": 0.996395724583644,
+   "horizontal_plays_last_col": 0.4481798289238114,
+   "control_plays_last_col": 0.329,
+   "vertical_block": 0.9971414367387522
+  },
+  {
+   "step": 4000,
+   "vertical_plays_last_col": 0.9968928660203829,
+   "horizontal_plays_last_col": 0.44638949671772427,
+   "control_plays_last_col": 0.31333333333333335,
+   "vertical_block": 0.9983842903305991
+  },
+  {
+   "step": 6000,
+   "vertical_plays_last_col": 0.9977628635346756,
+   "horizontal_plays_last_col": 0.44599164511637157,
+   "control_plays_last_col": 0.309,
+   "vertical_block": 0.9991300024857072
+  },
+  {
+   "step": 8000,
+   "vertical_plays_last_col": 0.9977628635346756,
+   "horizontal_plays_last_col": 0.4438034613089318,
+   "control_plays_last_col": 0.30533333333333335,
+   "vertical_block": 0.9991300024857072
+  }
+ ],
+ "predictions_hold": {
+  "w1": true,
+  "w2": true,
+  "w3": true,
+  "w4": true,
+  "w5": true,
+  "w6": true,
+  "w7": false,
+  "w8": true,
+  "w9": false,
+  "w10": false,
+  "w11": true,
+  "w12": false
+ },
+ "n_hold": 8,
+ "n_total": 12
+}

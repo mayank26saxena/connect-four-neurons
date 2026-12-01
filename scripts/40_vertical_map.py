@@ -25,7 +25,8 @@ SEED = K["seed"]
 ROOT = config.ROOT
 OUT = config.results_dir(CFG) / ("vertical_map_smoke.json" if SMOKE else "vertical_map.json")
 N_RAND = 3 if SMOKE else 20
-HEAD = (0, 2)
+HEAD = (0, 2)  # the main model's gathering head; with $C4N_MODEL set it is chosen in main() (PLAN addendum (w))
+OTHER_MODEL = bool(os.environ.get("C4N_MODEL"))
 KDIR = 3
 THEIRS = ns.THEIRS
 
@@ -136,7 +137,7 @@ def main():
     t0 = time.time()
     torch.manual_seed(SEED)
     rng = np.random.default_rng(SEED)
-    model = ns.load_web_model(DEV)
+    model = ns.load_model(DEV)
     Fd = model.cfg["d_ff"]
     data = {sp: ns.load_games(sp, K["n_games"]) for sp in ("analysis", "val")}
     Pt = {}
@@ -156,6 +157,11 @@ def main():
                       "confirm_effect": V.effect(V.run("clean", neurons=C.by_layer(Vc, Fd, DEV), src="corr")),
                       "neurons": [{"id": f, "layer": f // Fd, "neuron": f % Fd, "pole": "+" if pole[f] > 0 else "-", "exact_effect": fc["exact"][f]} for f in Vc]}
     res["readout_confirm_effect"] = V.effect(V.run("clean", neurons=C.by_layer(R, Fd, DEV), src="corr"))
+    global HEAD
+    if OTHER_MODEL:
+        h_eff = [D.effect(D.run("clean", heads=[(0, h)], src="corr")) for h in range(D.H)]
+        HEAD = (0, int(np.argmax(h_eff)))
+        res["gathering_head"] = {"head": list(HEAD), "discovery_effects_layer0": h_eff}
     log("V", len(Vc), "R", len(R), res["circuit"]["by_layer"], "confirm", round(res["circuit"]["confirm_effect"], 3))
 
     # (u-1) attention of L0 H2 at the last position
@@ -315,7 +321,7 @@ def main():
             "dir_p1_p99": pp["dir_p1_p99"], "switch_accuracy": sw, "random_directions_median": u5["random_directions_median"],
             "random_readout_median": u5["random_readout_median"], "n_positions": u5["n_positions"], "examples": ex,
             "attention": u1, "circuit_size": len(Vc), "readout_size": len(R)}
-    if not SMOKE:
+    if not SMOKE and not OTHER_MODEL:  # demo files only for the main model
         (ROOT / "web" / "vertical.json").write_text(json.dumps(demo))
         # reference logits under each switch (float32 PyTorch on the fp16 weights) for the browser check
         refs = []

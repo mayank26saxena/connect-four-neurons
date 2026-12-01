@@ -1,0 +1,23 @@
+{
+ "model": {
+  "n_layer": 6,
+  "d_model": 192,
+  "n_head": 6,
+  "d_ff": 768,
+  "vocab": 8,
+  "ctx": 43
+ },
+ "rates": {
+  "vertical": 0.9981357196122297,
+  "horizontal": 0.9528545852397056,
+  "diagonal": 0.9442948502187816,
+  "control": 0.939
+ },
+ "n_positions": {
+  "vertical": 8046,
+  "horizontal": 5027,
+  "diagonal": 5942,
+  "control": 3000
+ },
+ "seconds": 1.0
+}

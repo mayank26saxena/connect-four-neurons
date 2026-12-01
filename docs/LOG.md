@@ -783,3 +783,83 @@ Reading.
 - Blog update plan: docs/BLOG_UPDATE_PLAN_v.md (nothing on the site changed).
 - 2026-11-25: v-14 (blind auditing game) skipped at the author's decision; registered but not run. The bundle stays in v_audit/ for a later run; the write-up says so.
 - 2026-11-25: study (v) update published (site 044d018): section 02.writes with Figures 5-6, labels-free paragraph, Appendix J, atlas "What it writes" row.
+
+## 2026-11-28 (w): seeds, width ladder, progress measures
+
+Pre-registered in PLAN addendum (w) (a6bc5e0); code 1043404. Pod c4-w: Secure RTX 4090, $0.89/h, CUDA checked. A Community 4090 was
+created first and terminated within about a minute because it had no public SSH port. The run took about 85 min (`scripts/run_w.sh`);
+results, logs (runs/w/, untracked) and checkpoints (checkpoints/w/, untracked) were pulled, then the pod was terminated. Scores come
+from `scripts/54_w_summary.py`, giving results/w_summary.json; figures from `scripts/55_w_figures.py`, giving
+results/figures/w_ladder.png and w_progress.png. **8 of 12 predictions hold** (w-1 to w-6, w-8, w-11). w-7 fails in the opposite
+direction; w-9, w-10 and w-12 fail.
+
+**W1, seeds (training seeds 2 and 3, same data and recipe).** Both pass the gate. Agreement on ordinary positions is 94.5% and
+94.2% (main 94.8%), and vertical blocking is 99.8%. The structure reproduces:
+
+| | main | seed 2 | seed 3 |
+|---|---|---|---|
+| vertical circuit V (rule of (s)) | 53 | 39 | 39 |
+| of which last-layer alarms R | 36 | 26 | 24 |
+| R promoting their best block column | 92% | 100% | 100% |
+| gathering head (largest layer-0 patching effect) | L0H2 | L0H6 | L0H6 |
+| D80 vertical / horizontal / diagonal | 15 / 40 / 60 | 20 / 40 / 60 | 15 / 40 / 60 |
+| N80 vertical / horizontal / diagonal | 3,000 / 290 / 770 | 2,100 / 340 / 1,000 | 2,000 / 260 / 440 |
+| vertical blocks with R mean-ablated (random set) | 69.8% (99.9%) | 71.3% (99.8%) | 75.8% (99.8%) |
+| ordinary play with R mean-ablated | 80% | 87.6% | 87.4% |
+| vertical blocks with the gathering head ablated | - | 54.3% | 63.7% |
+
+Head indices are arbitrary across seeds, so the seeds landing on the same index is a coincidence (the seed sets both the
+initialisation and the data order, and the circuits differ layer by layer). w-1 to w-6 all hold. The alarms are less damaging to
+ordinary play in both seeds (about 7 points against 15 in the main model).
+
+**W2, width ladder (6 layers, d_ff = 4 x d_model, 8,000 steps).** Every model passes every orientation gate (the lowest is 6x64
+diagonal at 86.8%). Layers 0-4, 80% of the push:
+
+| d_model | 64 | 128 | 192 | 256 (main) | 512 |
+|---|---|---|---|---|---|
+| D80 vertical / horizontal / diagonal | 20 / 40 / 60 | 20 / 40 / 60 | 20 / 40 / 60 | 15 / 40 / 60 | 20 / 40 / 60 |
+| N80 vertical | 16 | 45 | 200 | 3,000 | 8,400 |
+| N80 horizontal | 130 | 210 | 200 | 290 | 420 |
+| N80 diagonal | 360 | 320 | 430 | 770 | 1,500 |
+
+- The number of directions is the same at every width, on this grid (k per layer: 3-4, 8, 12).
+- The number of neurons that carry them grows with width. The Spearman correlation of d_model with N80/D80 is +1.0 (vertical),
+  +0.9 (horizontal) and +0.9 (diagonal). So w-7 fails in the opposite direction (registered as "the opposite holds"), as the
+  earlier width sweep suggested.
+- w-8 holds: horizontal and diagonal need 2-4x the vertical directions at every width.
+- The 6x64 model carries vertical blocking in 16 neurons, as few as its directions. A narrow model is close to neuron-aligned;
+  wider models spread the same few directions over more neurons.
+
+Reading: the spread of horizontal and diagonal blocking does not come from too little capacity. They need more dimensions at
+every width, and extra width makes every orientation less neuron-aligned, not more. The weight-sparse experiment (section 2 of
+docs/NEXT_EXPERIMENTS.md) remains the direct test of whether training can force neuron alignment.
+
+Limits: one seed per width; the ladder uses training seed 1 and the main model its default seed; D80 is quantised in steps of 5
+directions, and N80 in steps of 10 above 100 and 100 above 1,000.
+
+**W3, progress measures (17 checkpoints of the main run).** Vertical blocking goes from 11% at step 0 to 77% at step 25, so the
+registered "vertical blocking reaches 50%" step is 17. Post-hoc check, added after W3 returned (`scripts/52b_early_heuristic.py`,
+results/progress_heuristic.json):
+- At step 25 the model plays the opponent's last column on 68% of ordinary positions. The early vertical blocking is a "reply in
+  the same column" shortcut.
+- From step 300 the reply becomes selective. By step 1,000 it is 99.6% on vertical threats, 51% on horizontal threats and 38% on
+  ordinary positions.
+
+Measured against step 17, the board (90% at step 1,817), L0H2 (50% at step 446) and the refit directions all come later, so
+w-9, w-10 and w-12 fail. For w-12, both direction shares are also undefined at step 17, because the gap there is below the
+0.1 minimum. w-11 holds.
+
+Descriptively, the sequence is:
+1. The shortcut (step 25).
+2. L0H2 starts gathering the last mover's moves (0.40 at step 300, 0.66 at step 600). Refit directions carry 60-79% of the push
+   from step 150. The alarms switch on (mean activation 0.07 at step 400, 0.89 at step 1,000), and vertical blocking reaches 94%
+   at step 400 and 99% at step 800.
+3. The board probe (50% / 90% of its gain at steps 797 / 1,817) and horizontal and diagonal blocking (90% at steps 1,180 /
+   1,480) arrive together, later.
+4. The final model's directions converge last (50% at step 1,013, 90% at step 1,994), and alarm activation keeps growing to about
+   step 3,000.
+
+The direct-logit alignment of the alarm neurons is already 92% at step 200, before they are used, so it is a weak progress
+measure. The vertical blocker forms before the full board representation; horizontal and diagonal blocking form with it. This
+fits Appendix E's untested guess (vertical needs one column's recent history, which attention gathers; the others need the
+board). One seed.

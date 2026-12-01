@@ -659,3 +659,77 @@ than (A), summed over three runs per auditor.
 Compute: one RTX 4090 pod (Secure, $0.89/h), estimated 1.5-3 hours including the fine-tunes; CUDA check; pull, then terminate.
 
 **2026-11-25 (v) deviation.** v-14 (auditing game) not run, at the author's decision; reported as registered and not run. Nothing else in (v) changes.
+
+**2026-11-27 (w), before any (w) computation. Seeds, a width ladder, and progress measures.**
+Why. Every circuit number so far comes from one training run. (w) asks three questions:
+- Do the headline structures reappear in two more training seeds of the same model?
+- Does the number of neurons needed per direction change with model width? This is a cheap first check on whether the spread
+  of horizontal and diagonal blocking is superposition or the tactics needing many dimensions.
+- When, during training, do the board, the gathering head, the directions and the alarms appear, relative to blocking?
+
+Plans: docs/NEXT_EXPERIMENTS.md (sections 2 and 4). Nothing in (a)-(v) changes.
+
+Known at registration:
+- Main model, layers 0-4: N80 = 3,000 / 290 / 770 neurons and D80 = 15 / 40 / 60 directions (vertical / horizontal /
+  diagonal); N80/D80 = 200 / 7.3 / 12.8. The top head is L0H2 for all three.
+- Vertical circuit V = 53. R = 36 layer-5 alarms; 92% of them promote their best block column. Mean-ablating R takes vertical
+  block accuracy from 99.9% to 69.8% and ordinary-play agreement from 95% to 80%.
+- The 17 saved checkpoints of the main run exist. The earlier width sweep found wider = less sparse (W1-W3 refuted in the
+  opposite direction), so the prior for W2 below is against the superposition prediction.
+
+Common setup. Every analysis is the existing script, unchanged except for two environment variables:
+- C4N_MODEL = checkpoint path (default: the main web export);
+- C4N_RESULTS = output folder.
+
+Scripts: `39_orientation_followup.py` for N80 / D80 / heads, `40_vertical_map.py` for V, R and the switches. The one
+model-dependent constant in 40, the gathering head, is chosen as the layer-0 head with the largest discovery-split patching
+effect when C4N_MODEL is set (L0H2 for the main model). Discovery = analysis split, confirmation = val split, as before.
+D80 is quantised by the existing k grid (5 layers x {1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64}). N80 is quantised to 10s
+above 100 and to 100s above 1,000.
+
+W1. Seeds. Two retrains of the main 6x256 configuration with training seeds 2 and 3 (same data, same 8,000 steps).
+- (w-1, gate) Each seed's teacher-best agreement on ordinary positions is within 3 points of the main model, and its vertical
+  block rate is >= 95%. A seed that fails is reported and excluded from (w-2)-(w-6).
+- (w-2) V is compact (below the cap of 200) in both seeds, with 27 <= |V| <= 106 (0.5x to 2x of 53).
+- (w-3) In both seeds, >= 75% of V's last-layer neurons promote their best block column (main 92%).
+- (w-4) In both seeds, D80 (layers 0-4) is ordered vertical < horizontal <= diagonal, and each is within 2x of the main model's
+  value.
+- (w-5) In both seeds, N80/D80 is largest for vertical.
+- (w-6) In both seeds, mean-ablating R lowers vertical blocking by >= 15 points, and the median random set of the same size
+  lowers it by <= 2 points.
+
+W2. Width ladder: 6 layers, d_ff = 4 x d_model, 8,000 steps, training seed 1. d_model in {64, 128, 192} is trained new, with
+heads of size 32 (2 / 4 / 6 heads). The existing 6x512 model (checkpoints/robust/dm512_ff2048, the same recipe) and the main
+6x256 model complete the ladder. 39 runs on each.
+- Gate: an orientation is scored for a model only if that model blocks it on >= 80% of confirmation positions with that threat.
+- (w-7, superposition signature) Across gated models, the Spearman correlation between d_model and N80/D80 is <= -0.8 for
+  both horizontal and diagonal. If it is >= +0.8 for both, the opposite holds; anything else is inconclusive.
+- (w-8, many-dimensions signature) At every gated width, horizontal and diagonal D80 are each >= 2x vertical D80.
+- Reported: N80 and D80 against d_model, one panel per orientation, and E_all (what all upstream neurons carry).
+- This is a different-model comparison: each model is its own solution.
+
+W3. Progress measures on the 17 saved checkpoints of the main run (steps 0 to 8,000; fp32 checkpoints, the final one being
+the source of the web export). Behaviour on confirmation positions: vertical, horizontal and diagonal block rates (the 40
+sets), and teacher-best agreement on the control set. Measures:
+- (a) Board probe accuracy (mine / theirs / empty, colour accuracy) after layer 3's attention. The probe is refit per
+  checkpoint with the W6 procedure; only the procedure is frozen.
+- (b) L0H2's attention share on the last mover's earlier moves (`attention_shares`).
+- (c1) The share of each checkpoint's vertical push removed by patching the final model's 15 directions (3 per layer,
+  layers 0-4).
+- (c2) The same with the 15 directions refit at that checkpoint (same SVD, discovery split).
+- (d) The share of the 36 final alarms whose direct logit effect promotes their final best block column, and the alarms' mean
+  pole-signed activation on vertical threat positions.
+- (e) Horizontal D80 refit per checkpoint.
+
+Shares are left undefined at checkpoints whose vertical clean-minus-twin gap is below 0.1 nats. Each curve is normalised as
+(x - x_0) / (x_final - x_0). Steps at 50% and 90% come from linear interpolation between checkpoints. "Before" means an
+earlier 50% step by more than one checkpoint interval at that point.
+- (w-9) (a) reaches 90% before vertical blocking reaches 50%.
+- (w-10) (b) reaches 50% no later than vertical blocking reaches 50%.
+- (w-11) (d), the alignment share, does not reach 90% before vertical blocking reaches 50%: the alarms form with the
+  behaviour, not ahead of it.
+- (w-12) (c2) reaches 0.5 by the step at which vertical blocking reaches 50%, while (c1) is still below 0.5 there.
+- Reported descriptively: plateaus, the order of all 50% steps, and the one-seed limitation.
+
+Compute: one GPU pod. 5 trainings of about 6 min, 6 runs of 39 at about 7 min (more for 6x512), 2 runs of 40, and W3 at about
+20 min: about 1.5-2 hours. CUDA check right after launch; pull, then terminate.

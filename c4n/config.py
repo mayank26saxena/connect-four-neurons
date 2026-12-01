@@ -16,6 +16,6 @@ def load(name: str | None = None) -> dict:
 
 def results_dir(cfg: dict) -> Path:
     """Where a run writes its result files: configs may set `results_dir` (default results/)."""
-    d = ROOT / cfg.get("results_dir", "results")
+    d = ROOT / (os.environ.get("C4N_RESULTS") or cfg.get("results_dir", "results"))  # C4N_RESULTS overrides (PLAN addendum (w))
     d.mkdir(parents=True, exist_ok=True)
     return d

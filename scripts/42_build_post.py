@@ -206,7 +206,56 @@ def main():
     tot_lat = len(sae["layers"]) * sae["latents_per_layer"]
     put("sae_dead", sae["sae_dead_or_rare"] / tot_lat, "p0")
 
+    # (w) seeds, width ladder, training timeline (PLAN addendum (w); results/w_summary.json, progress*.json)
+    ws, pg, phc = J("w_summary.json"), J("progress.json"), J("progress_heuristic.json")
+    OR3 = ("vertical", "horizontal", "diagonal")
+    vbl = vm["circuit"]["by_layer"]
+    put("v_up", sum(vbl[str(l)] for l in range(5)), "i"); put("v_l5", vbl["5"], "i")
+    assert vbl["5"] == len(R_), "layer-5 circuit neurons are not the alarms"
+    put("dir_per_layer", o["vertical"]["T2"]["d80"] // 5, "i")
+    S = ws["W1_seeds"]; sd = list(S.values())
+    assert len(sd) == 2 and all(s["gate"] for s in sd)
+    put("w_seed_V", "/".join(str(s["V"]) for s in sd)); put("w_seed_R", " and ".join(str(s["R"]) for s in sd))
+    put("w_seed_share_min", min(s["alarm_share"] for s in sd), "p0")
+    put("w_seed_vblock_min", min(s["rates"]["vertical"] for s in sd), "p1")
+    put("w_seed_ctrl", " and ".join(f"{100 * s['rates']['control']:.1f}%" for s in sd))
+    heads = {tuple(s["gathering_head"]) for s in sd}; assert len(heads) == 1
+    put("w_seed_head", list(heads)[0][1], "i")
+    put("w_seed_d80v", " and ".join(str(s["D80"]["vertical"]) for s in sd))
+    put("w_seed_alarm_off", " and ".join(f"{100 * s['switches']['readout']['vertical']:.0f}%" for s in sd))
+    put("w_seed_rand_max", max(s["random_readout_drop_vertical"] for s in sd), "pt0")
+    LAD = ws["W2_ladder"]; widths = sorted(LAD, key=int)
+    dv = sorted({LAD[d]["D80"]["vertical"] for d in widths})
+    put("w_d80v_lo", dv[0], "i"); put("w_d80v_hi", dv[-1], "i")
+    assert {LAD[d]["D80"]["horizontal"] for d in widths} == {40} and {LAD[d]["D80"]["diagonal"] for d in widths} == {60}, "ladder D80 not constant"
+    put("w_d80h", 40, "i"); put("w_d80d", 60, "i")
+    put("w_wmin", int(widths[0]), "i"); put("w_wmax", int(widths[-1]), "i")
+    put("w_n80v_lo", LAD[widths[0]]["N80"]["vertical"], "i"); put("w_n80v_hi", LAD[widths[-1]]["N80"]["vertical"], "i")
+    rho = ws["W2_spearman_width_vs_ratio"]; put("w_rho_hd_min", min(rho[k]["rho"] for k in ("horizontal", "diagonal")), "f1")
+    pw = ws["predictions_hold"]; put("w_held", sum(pw.values()), "i"); put("w_total", len(pw), "i")
+    put("w_seed_held", sum(pw[f"w{i}"] for i in range(1, 7)), "i")
+    hc = {c["step"]: c for c in phc["checkpoints"]}; s25 = hc[25]
+    put("pg_s25_block", s25["vertical_block"], "p0"); put("pg_s25_lastcol", s25["control_plays_last_col"], "p0")
+    put("pg_final_lastcol", hc[max(hc)]["control_plays_last_col"], "p0")
+    put("pg_bv50", pg["block_vertical_50"], "f0"); put("pg_steps", cfg["train"]["steps"], "i")
+    ser, st_ = pg["series"], pg["steps"]
+    at = lambda k, s: ser[k][st_.index(s)]
+    put("pg_head_0", at("b_l0h2", 300), "f2"); put("pg_head_1", at("b_l0h2", 600), "f2")
+    put("pg_bv_800", at("block_vertical", 800), "p0")
+    cr = pg["crossings"]
+    put("pg_board90", cr["a_board"]["90"], "f0"); put("pg_h90", cr["block_horizontal"]["90"], "f0"); put("pg_d90", cr["block_diagonal"]["90"], "f0")
+    put("pg_c1_90", cr["c1_final_dirs"]["90"], "f0")
+    assert pg["c1_at_bv50"] is None and pg["c2_at_bv50"] is None and not pw["w12"], "the post says w-12 had nothing to test"
+    put("pg_align_200", at("d_alarm_aligned", 200), "p0")
+    put("pg_held", sum(pw[f"w{i}"] for i in range(9, 13)), "i")
+
     FIG = {
+        "width": {"widths": [int(d) for d in widths], "N80": {k: [LAD[d]["N80"][k] for d in widths] for k in OR3},
+                  "D80": {k: [LAD[d]["D80"][k] for d in widths] for k in OR3},
+                  "seeds": [{"N80": s["N80"], "D80": s["D80"]} for s in sd]},
+        "progress": {"steps": st_, "block_vertical": ser["block_vertical"], "block_horizontal": ser["block_horizontal"],
+                     "lastcol_control": [hc[s]["control_plays_last_col"] for s in st_], "board": ser["a_board"], "head": ser["b_l0h2"],
+                     "c1": ser["c1_final_dirs"]},
         "board": {"points": pts, "rel": [p["rel"]["colour_acc"] for p in wm["probe"]], "abs": [p["abs"]["colour_acc"] for p in wm["probe"]],
                   "ply": wm["ply_baseline"]["colour_acc"]},
         "curves": {k: {"neurons": o[k]["T1"]["curve"], "dirs": o[k]["T2"]["curve"], "target": o[k]["target"], "n80": o[k]["T1"]["n80"],
@@ -233,7 +282,7 @@ def main():
 
     def fmt(v, f):
         return {"i": lambda: f"{v:,}", "m1": lambda: f"{v / 1e6:.1f}M", "p0": lambda: f"{100 * v:.0f}%", "p1": lambda: f"{100 * v:.1f}%",
-                "pt0": lambda: f"{100 * v:.0f}", "f0": lambda: f"{v:.0f}", "f2": lambda: f"{v:.2f}", "s": lambda: str(v)}[f]()
+                "pt0": lambda: f"{100 * v:.0f}", "f0": lambda: f"{v:.0f}", "f1": lambda: f"{v:.1f}", "f2": lambda: f"{v:.2f}", "s": lambda: str(v)}[f]()
 
     def sub(mt):
         k, f = mt.group(1), mt.group(2)
