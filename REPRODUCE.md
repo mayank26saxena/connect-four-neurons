@@ -52,6 +52,9 @@ described in the PLAN.md addendum it names. GPU stages ran on one RTX 4090 or RT
 | Test B, the blind run (s) | `37_ns3_prepare.py`, `38_ns3_bundle.py`, agents, `45_ns3_textcheck.py`, `32_ns_verify.py`, `46_ns3_score.py` | `ns3/report.json`, `ns3_testB.json` |
 | orientations (t) | `39_orientation_followup.py` | `orientation_followup.json` |
 | vertical blocker end to end (u) | `40_vertical_map.py`, `40b_vertical_posthoc.py`, `41_vertical_demo_export.py` | `vertical_map.json`, `vertical_posthoc.json` |
+| what neurons write (v) | `scripts/run_v.sh`, `48_readouts.py`, `48b_type3_followup.py`, `49_neuron_tools.py`, `50_organisms.py` | `outputs_v15.json`, `outputs_v3_followup.json`, `outputs_v67.json`, `outputs_v8.json` |
+| seeds, widths, training timeline (w) | `scripts/make_w.py`, `run_w.sh`, `52_progress.py`, `52b_early_heuristic.py`, `53_rates.py`, `54_w_summary.py` | `results/w/`, `progress.json`, `progress_heuristic.json`, `w_summary.json` |
+| other bases, matched switches, second runs (x) | `scripts/make_x.py`, `run_x.sh`, `run_xr.sh` (bases rerun with the planned patch), `56_bases.py`, `57_resample_switches.py`, `58_x_summary.py` | `bases.json` (`bases_additive.json`: the first run, not used), `resample_switches.json`, `results/x/`, `x_summary.json` |
 | write-up | `42_build_post.py`, `43_atlas_map_export.py`, `44_atlas_map_layout.py`, `47_publish_bundle.py` | `docs/blog/post/`, `build/publish_post/` |
 
 The agent studies need a separate Claude Code session per unit (`ns3/ORCHESTRATOR.md` is the orchestrator's brief and

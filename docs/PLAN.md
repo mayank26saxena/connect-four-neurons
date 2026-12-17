@@ -733,3 +733,57 @@ earlier 50% step by more than one checkpoint interval at that point.
 
 Compute: one GPU pod. 5 trainings of about 6 min, 6 runs of 39 at about 7 min (more for 6x512), 2 runs of 40, and W3 at about
 20 min: about 1.5-2 hours. CUDA check right after launch; pull, then terminate.
+
+## Addendum (x), 2026-12-05: fair baselines for "directions, not neurons", matched switches, a second seed per width
+
+Written before any (x) code runs. Motivation: the post compares neurons, a fixed basis, with contrast directions, which are fitted
+to the very clean-minus-twin difference they are scored on, so "15 directions against 3,000 neurons" is partly built in. (x) adds
+bases that sit between the two, replaces the mean-ablation switches with matched ones, makes the direction count finer, and
+repeats the width ladder with a second training seed. Everything is chosen on the discovery split (analysis) and reported on
+the confirmation split (val), with the pairs, targets and layers 0-4 of (t).
+
+X1. Units needed for 80% of the push, per basis (main model, layers 0-4, each orientation). The (s)/(t) rule for every basis:
+rank units by attribution (first-order effect, computed from per-pair gradients, so the same backward pass serves every basis),
+patch the top 1,000 singly and exactly, order by exact effect (positive first), then grow the set on the (t) schedule until it
+removes 80% of what all of layers 0-4 carry. A unit of an orthonormal basis Q is patched as the subspace span(q).
+- Neurons (identity): N80, recomputed for consistency.
+- Random rotations: two random orthonormal bases per layer (seeds 1, 2): R80, the median of the two.
+- PCA: eigenvectors of the activation covariance over all positions of 2,000 analysis games, ordered by variance: P80. A
+  data-fitted basis that never sees the threat contrast.
+- Sparse dictionary: a TopK sparse autoencoder per layer on that layer's neuron activations (4,096 latents, k = 32, trained on
+  all positions of the training split, with an auxiliary loss against dead latents). Patching a latent set S on a pair adds
+  (z_twin - z_clean)[S] W_dec[S] to the clean activation, leaving the reconstruction error in place: L80. Adequacy bar, fixed
+  now: fraction of variance unexplained <= 0.15 and dead latents (never active on 100,000 held-out positions) <= 10% in every
+  layer. If a layer fails, L80 is reported but not scored.
+- Contrast directions, finer: the (t) SVD directions with a greedy allocation (each step adds the next direction in whichever
+  layer raises the discovery effect most), so counts move in steps of one: D80f.
+- Game-bootstrap 95% intervals (1,000 resamples) of the confirmation effect at each chosen count.
+Predictions:
+- (x-1, neurons are privileged) For every orientation, R80 >= 1.5 x N80, or the rotated curve never reaches 80%.
+- (x-2, a sparse dictionary is compact) For every orientation, L80 <= N80 / 2 (scored only if the adequacy bar is met).
+- (x-3, the contrast is still the most compact description) For every orientation, D80f < min(N80, R80, P80, L80).
+- (x-4) PCA behaves like a random basis: P80 within a factor of 2 of R80 for every orientation.
+- (x-5) D80f <= the coarse D80 of (t), and vertical < horizontal < diagonal.
+- (x-9, width) Rotated bases on the 6x64 and 6x512 ladder models: R80 >= 1.5 x N80 for horizontal and diagonal at both widths.
+
+X2. Matched switches. The three switches of (u-5) (gathering head, the 15 directions, the column alarms R), applied by resample
+ablation: at every position the component's value is replaced by its value at the same position of a different, randomly chosen
+analysis game long enough to have that position (one draw per game, seed fixed). Same position sets as (u-5); random controls
+of the same size (random directions, random last-layer neurons outside the circuit), 20 draws.
+- (x-6) Alarms resampled: vertical blocking drops >= 15 points, the median random control <= 2 points, and the drop on ordinary
+  play (control set) is smaller than under mean ablation.
+- Reported: all switches under both ablations, side by side.
+
+X3. Second seed per width. Train the ladder recipe (6 layers, d_ff = 4d, heads of size 32, 8,000 steps) at d = 64, 128, 192
+with training seed 2, and at d = 512 with seed 1 (16 heads; the existing 512 model has 8 heads and the base seed). Run 53 and 39
+on each. With the first seeds, the three main-recipe seeds at 256 and the 8-head 512 model, that is 10 models.
+- (x-7) Each new model's D80 is within 10 of its width's first model for every gated orientation, and across all 10 models the
+  Spearman correlation between width and N80/D80 is >= +0.8 for horizontal and diagonal (the opposite-of-(w-7) result
+  replicates).
+- (x-8) The 16-head 512 model's vertical N80 is within a factor of 2 of the 8-head model's (8,400).
+
+Not in (x), and why: a larger blind agent test, an agent describing directions, and the blind auditing game (materials in
+v_audit/) are LLM-heavy and run on the separate account; they are planned as addendum (y).
+
+Compute: one GPU pod. 4 trainings (the 512 one about 15 min), 4 runs of 53 and 39, X1 with SAE training (about 30-45 min), X2
+(about 10 min): about 2-2.5 hours. CUDA check right after launch; pull, then terminate.

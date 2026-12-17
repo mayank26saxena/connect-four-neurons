@@ -1,0 +1,76 @@
+{
+ "smoke": false,
+ "head": [
+  0,
+  2
+ ],
+ "n_alarms": 36,
+ "n_positions": {
+  "vertical": 8046,
+  "horizontal": 5027,
+  "diagonal": 5942,
+  "control": 3000
+ },
+ "none": {
+  "vertical": 0.9991300024857072,
+  "horizontal": 0.9486771434255022,
+  "diagonal": 0.9454729047458769,
+  "control": 0.9476666666666667
+ },
+ "resample": {
+  "head": {
+   "vertical": 0.49850857568978374,
+   "horizontal": 0.6735627610901134,
+   "diagonal": 0.7702793672164254,
+   "control": 0.6746666666666666
+  },
+  "directions": {
+   "vertical": 0.5744469301516282,
+   "horizontal": 0.7571115973741794,
+   "diagonal": 0.7467182766745204,
+   "control": 0.763
+  },
+  "readout": {
+   "vertical": 0.6263982102908278,
+   "horizontal": 0.874079968171872,
+   "diagonal": 0.8343991921911814,
+   "control": 0.8666666666666667
+  }
+ },
+ "mean": {
+  "head": {
+   "vertical": 0.7279393487447179,
+   "horizontal": 0.9385319275910086,
+   "diagonal": 0.938572871087176,
+   "control": 0.9043333333333333
+  },
+  "directions": {
+   "vertical": 0.6441710166542381,
+   "horizontal": 0.8480206882832704,
+   "diagonal": 0.8323796701447325,
+   "control": 0.836
+  },
+  "readout": {
+   "vertical": 0.697986577181208,
+   "horizontal": 0.9309727471653073,
+   "diagonal": 0.9155166610568832,
+   "control": 0.8043333333333333
+  }
+ },
+ "random_readout_median": {
+  "vertical": 0.9990057171265225,
+  "horizontal": 0.947384125721106,
+  "diagonal": 0.9441265567149109,
+  "control": 0.9406666666666667
+ },
+ "random_directions_median": {
+  "vertical": 0.9991300024857072,
+  "horizontal": 0.9482792918241496,
+  "diagonal": 0.9456411982497476,
+  "control": 0.9466666666666667
+ },
+ "predictions_hold": {
+  "x6": true
+ },
+ "seconds": 102.9
+}

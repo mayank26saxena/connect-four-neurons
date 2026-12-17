@@ -247,12 +247,57 @@ def main():
     put("pg_c1_90", cr["c1_final_dirs"]["90"], "f0")
     assert pg["c1_at_bv50"] is None and pg["c2_at_bv50"] is None and not pw["w12"], "the post says w-12 had nothing to test"
     put("pg_align_200", at("d_alarm_aligned", 200), "p0")
-    put("pg_held", sum(pw[f"w{i}"] for i in range(9, 13)), "i")
+    put("pg_held", sum(pw[f"w{i}"] for i in range(9, 13)), "i"); put("pg_failed", 4 - V["pg_held"][0], "i")
+
+    # (x) fair baselines, matched switches, second seed per width (PLAN addendum (x); results/bases.json, x_summary.json)
+    xb, xs, rs = J("bases.json"), J("x_summary.json"), J("resample_switches.json")
+    assert xb["smoke"] is False and "replacement" in (ROOT / "scripts" / "56_bases.py").read_text().split('"""')[1]
+    XS = xb["summary"]
+    for k in OR3:
+        assert XS[k]["neurons"] == o[k]["T1"]["n80"], f"(x) neuron N80 differs from (t) for {k}"
+        for bname in ("neurons", "pca", "sae", "d80f"):
+            put(f"xb_{bname}_{k}", XS[k][bname], "i")
+        r1, r2 = XS[k]["rot1"], XS[k]["rot2"]
+        assert max(r1, r2) <= 1.1 * min(r1, r2), "the two rotations disagree"
+        put(f"xb_rot_{k}", XS[k]["rot_median"], "i")
+        put(f"xb_alloc_{k}", ", ".join(str(xb[k]["dirs"]["allocation"][str(l)]) for l in range(5)))
+    put("xb_conf_lo", min(xb[k][b]["confirm_effect"] for k in OR3 for b in ("neurons", "rot1", "rot2", "pca", "sae", "dirs")), "p0")
+    put("xb_rot_over_n_h", XS["horizontal"]["rot_median"] / XS["horizontal"]["neurons"], "f1")
+    put("xb_rot_over_n_d", XS["diagonal"]["rot_median"] / XS["diagonal"]["neurons"], "f1")
+    put("xb_n_over_rot_v", XS["vertical"]["neurons"] / XS["vertical"]["rot_median"], "f1")
+    put("xb_n_over_pca_lo", min(XS[k]["neurons"] / XS[k]["pca"] for k in OR3), "f0")
+    put("xb_n_over_pca_hi", max(XS[k]["neurons"] / XS[k]["pca"] for k in OR3), "f0")
+    d80f = [XS[k]["d80f"] for k in OR3]; put("xb_d80f_lo", min(d80f), "i"); put("xb_d80f_hi", max(d80f), "i")
+    sl = xb["sae"]["layers"]; assert xb["sae"]["adequate"] is False
+    put("xb_sae_dead0", sl["0"]["dead_share"], "p0"); put("xb_sae_fvu4", sl["4"]["fvu"], "f2")
+    put("xb_sae_n_latents", xb["sae"]["config"]["latents_mult"] * m["d_ff"], "i")
+    WB = {}
+    for wd, m in ((64, "w/L6d64"), (512, "w/L6d512")):
+        bb = J(f"{m}/bases.json")["summary"]; assert J(f"{m}/bases.json")["predictions_hold"]["x9_this_model"]
+        WB[wd] = {k: {"neurons": bb[k]["neurons"], "rot": bb[k]["rot_median"]} for k in OR3}
+        for k in OR3:
+            put(f"xw{wd}_n_{k}", bb[k]["neurons"], "i"); put(f"xw{wd}_r_{k}", bb[k]["rot_median"], "i")
+    RS, RN, RM = rs["resample"], rs["none"], rs["mean"]
+    assert abs(RN["vertical"] - A["none"]["vertical"]) < 1e-9, "resample baseline differs from the mean-ablation baseline"
+    for part, nm in (("readout", "alarm"), ("head", "head"), ("directions", "dir")):
+        put(f"rs_{nm}_v", RS[part]["vertical"], "p0"); put(f"rs_{nm}_c", RS[part]["control"], "p0")
+        put(f"rm_{nm}_v", RM[part]["vertical"], "p0"); put(f"rm_{nm}_c", RM[part]["control"], "p0")
+    put("rs_none_c", RN["control"], "p1"); put("rs_none_v", RN["vertical"], "p1"); put("rs_rand_drop", RN["vertical"] - rs["random_readout_median"]["vertical"], "pt0")
+    rhox = xs["X3_spearman"]; put("x_rho_v", rhox["vertical"]["rho"], "f2"); put("x_rho_h", rhox["horizontal"]["rho"], "f2")
+    put("x_rho_d", rhox["diagonal"]["rho"], "f2"); put("x_n_models", rhox["vertical"]["n"], "i")
+    pxh = xs["predictions_hold"]; assert xs["n_scored"] == 8 and xs["n_hold"] == 5 and pxh["x2"] is None
+    put("x_failed", xs["n_scored"] - xs["n_hold"], "i"); put("x_held", xs["n_hold"], "i"); put("x_scored", xs["n_scored"], "i"); put("x_total", len(pxh), "i")
+    X3 = {mm["model"]: mm for mm in xs["X3_models"]}
+    h16 = X3["x/L6d512h16"]["N80"]["vertical"]; put("x_h16_v", h16, "i")
+    seeds2 = [{"w": mm["width"], "N80": mm["N80"], "D80": mm["D80"]} for mm in xs["X3_models"] if mm["model"].startswith("x/")]
+    moved = sum(1 for v in xs["X3_d80_close"].values() for z in v.values() if z is False); put("x_d80_moved", moved, "i")
 
     FIG = {
         "width": {"widths": [int(d) for d in widths], "N80": {k: [LAD[d]["N80"][k] for d in widths] for k in OR3},
                   "D80": {k: [LAD[d]["D80"][k] for d in widths] for k in OR3},
-                  "seeds": [{"N80": s["N80"], "D80": s["D80"]} for s in sd]},
+                  "seeds": [{"w": 256, "N80": s["N80"], "D80": s["D80"]} for s in sd] + seeds2},
+        "bases": {k: {"neurons": XS[k]["neurons"], "rot": [XS[k]["rot1"], XS[k]["rot2"]], "pca": XS[k]["pca"], "sae": XS[k]["sae"],
+                      "dirs": XS[k]["d80f"]} for k in OR3},
         "progress": {"steps": st_, "block_vertical": ser["block_vertical"], "block_horizontal": ser["block_horizontal"],
                      "lastcol_control": [hc[s]["control_plays_last_col"] for s in st_], "board": ser["a_board"], "head": ser["b_l0h2"],
                      "c1": ser["c1_final_dirs"]},

@@ -1,0 +1,740 @@
+{
+ "X1": {
+  "summary": {
+   "vertical": {
+    "neurons": 3000,
+    "rot1": 1700,
+    "rot2": 1700,
+    "pca": 190,
+    "sae": 19000,
+    "rot_median": 1700.0,
+    "rot_never": false,
+    "d80f": 12
+   },
+   "horizontal": {
+    "neurons": 290,
+    "rot1": 1800,
+    "rot2": 1800,
+    "pca": 48,
+    "sae": 580,
+    "rot_median": 1800.0,
+    "rot_never": false,
+    "d80f": 15
+   },
+   "diagonal": {
+    "neurons": 770,
+    "rot1": 2500,
+    "rot2": 2500,
+    "pca": 150,
+    "sae": 1800,
+    "rot_median": 2500.0,
+    "rot_never": false,
+    "d80f": 16
+   }
+  },
+  "sae": {
+   "0": {
+    "fvu": 0.006040012463927269,
+    "dead_share": 0.39599609375,
+    "l0": 31.96084976196289,
+    "scale": 0.643294095993042
+   },
+   "1": {
+    "fvu": 0.06862989813089371,
+    "dead_share": 0.02294921875,
+    "l0": 31.99936866760254,
+    "scale": 0.3845343589782715
+   },
+   "2": {
+    "fvu": 0.10757969319820404,
+    "dead_share": 0.001220703125,
+    "l0": 32.0,
+    "scale": 0.5568945407867432
+   },
+   "3": {
+    "fvu": 0.11836223304271698,
+    "dead_share": 0.002197265625,
+    "l0": 32.0,
+    "scale": 0.8056101202964783
+   },
+   "4": {
+    "fvu": 0.19248837232589722,
+    "dead_share": 0.0,
+    "l0": 32.0,
+    "scale": 0.7633218169212341
+   }
+  },
+  "sae_adequate": false,
+  "confirm": {
+   "vertical": {
+    "neurons": {
+     "n80": 3000,
+     "d80f": null,
+     "confirm_effect": 0.7894710898399353,
+     "confirm_ci95": [
+      0.7815317153930664,
+      0.797598397731781
+     ]
+    },
+    "rot1": {
+     "n80": 1700,
+     "d80f": null,
+     "confirm_effect": 0.7908296585083008,
+     "confirm_ci95": [
+      0.7840143635869026,
+      0.7982980147004127
+     ]
+    },
+    "rot2": {
+     "n80": 1700,
+     "d80f": null,
+     "confirm_effect": 0.7896589040756226,
+     "confirm_ci95": [
+      0.783300706744194,
+      0.7967170506715775
+     ]
+    },
+    "pca": {
+     "n80": 190,
+     "d80f": null,
+     "confirm_effect": 0.796649158000946,
+     "confirm_ci95": [
+      0.78846315741539,
+      0.8045302093029022
+     ]
+    },
+    "sae": {
+     "n80": 19000,
+     "d80f": null,
+     "confirm_effect": 0.7958225607872009,
+     "confirm_ci95": [
+      0.7867887675762176,
+      0.8052983507514
+     ]
+    },
+    "dirs": {
+     "n80": null,
+     "d80f": 12,
+     "confirm_effect": 0.8059597611427307,
+     "confirm_ci95": [
+      0.7980675533413887,
+      0.8138433709740639
+     ]
+    }
+   },
+   "horizontal": {
+    "neurons": {
+     "n80": 290,
+     "d80f": null,
+     "confirm_effect": 0.7877447009086609,
+     "confirm_ci95": [
+      0.7794424071907997,
+      0.7962905645370484
+     ]
+    },
+    "rot1": {
+     "n80": 1800,
+     "d80f": null,
+     "confirm_effect": 0.7949610948562622,
+     "confirm_ci95": [
+      0.7879536613821984,
+      0.8016161397099495
+     ]
+    },
+    "rot2": {
+     "n80": 1800,
+     "d80f": null,
+     "confirm_effect": 0.7962324023246765,
+     "confirm_ci95": [
+      0.7892125174403191,
+      0.8029169470071793
+     ]
+    },
+    "pca": {
+     "n80": 48,
+     "d80f": null,
+     "confirm_effect": 0.7872375845909119,
+     "confirm_ci95": [
+      0.7792549178004264,
+      0.7958124548196792
+     ]
+    },
+    "sae": {
+     "n80": 580,
+     "d80f": null,
+     "confirm_effect": 0.7939328551292419,
+     "confirm_ci95": [
+      0.7857629626989364,
+      0.8017770320177078
+     ]
+    },
+    "dirs": {
+     "n80": null,
+     "d80f": 15,
+     "confirm_effect": 0.8015027642250061,
+     "confirm_ci95": [
+      0.7921335384249687,
+      0.8109529793262482
+     ]
+    }
+   },
+   "diagonal": {
+    "neurons": {
+     "n80": 770,
+     "d80f": null,
+     "confirm_effect": 0.7976972460746765,
+     "confirm_ci95": [
+      0.791722959280014,
+      0.8036118239164353
+     ]
+    },
+    "rot1": {
+     "n80": 2500,
+     "d80f": null,
+     "confirm_effect": 0.8157049417495728,
+     "confirm_ci95": [
+      0.8100509807467461,
+      0.8211837619543075
+     ]
+    },
+    "rot2": {
+     "n80": 2500,
+     "d80f": null,
+     "confirm_effect": 0.8198446035385132,
+     "confirm_ci95": [
+      0.8145253092050553,
+      0.8252544343471527
+     ]
+    },
+    "pca": {
+     "n80": 150,
+     "d80f": null,
+     "confirm_effect": 0.7993541359901428,
+     "confirm_ci95": [
+      0.7916752204298974,
+      0.8069365546107292
+     ]
+    },
+    "sae": {
+     "n80": 1800,
+     "d80f": null,
+     "confirm_effect": 0.7938189506530762,
+     "confirm_ci95": [
+      0.7864894568920135,
+      0.8017552927136421
+     ]
+    },
+    "dirs": {
+     "n80": null,
+     "d80f": 16,
+     "confirm_effect": 0.7948866486549377,
+     "confirm_ci95": [
+      0.7855394527316093,
+      0.8049376338720322
+     ]
+    }
+   }
+  }
+ },
+ "X2": {
+  "none": {
+   "vertical": 0.9991300024857072,
+   "horizontal": 0.9486771434255022,
+   "diagonal": 0.9454729047458769,
+   "control": 0.9476666666666667
+  },
+  "resample": {
+   "head": {
+    "vertical": 0.49850857568978374,
+    "horizontal": 0.6735627610901134,
+    "diagonal": 0.7702793672164254,
+    "control": 0.6746666666666666
+   },
+   "directions": {
+    "vertical": 0.5744469301516282,
+    "horizontal": 0.7571115973741794,
+    "diagonal": 0.7467182766745204,
+    "control": 0.763
+   },
+   "readout": {
+    "vertical": 0.6263982102908278,
+    "horizontal": 0.874079968171872,
+    "diagonal": 0.8343991921911814,
+    "control": 0.8666666666666667
+   }
+  },
+  "mean": {
+   "head": {
+    "vertical": 0.7279393487447179,
+    "horizontal": 0.9385319275910086,
+    "diagonal": 0.938572871087176,
+    "control": 0.9043333333333333
+   },
+   "directions": {
+    "vertical": 0.6441710166542381,
+    "horizontal": 0.8480206882832704,
+    "diagonal": 0.8323796701447325,
+    "control": 0.836
+   },
+   "readout": {
+    "vertical": 0.697986577181208,
+    "horizontal": 0.9309727471653073,
+    "diagonal": 0.9155166610568832,
+    "control": 0.8043333333333333
+   }
+  },
+  "random_readout_median": {
+   "vertical": 0.9990057171265225,
+   "horizontal": 0.947384125721106,
+   "diagonal": 0.9441265567149109,
+   "control": 0.9406666666666667
+  },
+  "random_directions_median": {
+   "vertical": 0.9991300024857072,
+   "horizontal": 0.9482792918241496,
+   "diagonal": 0.9456411982497476,
+   "control": 0.9466666666666667
+  },
+  "n_positions": {
+   "vertical": 8046,
+   "horizontal": 5027,
+   "diagonal": 5942,
+   "control": 3000
+  }
+ },
+ "X3_models": [
+  {
+   "width": 64,
+   "model": "w/L6d64",
+   "rates": {
+    "vertical": 0.9982600049714143,
+    "horizontal": 0.9140640541078178,
+    "diagonal": 0.8675530124537193,
+    "control": 0.8643333333333333
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 16,
+    "horizontal": 130,
+    "diagonal": 360
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 0.8,
+    "horizontal": 3.25,
+    "diagonal": 6.0
+   }
+  },
+  {
+   "width": 64,
+   "model": "x/L6d64_s2",
+   "rates": {
+    "vertical": 0.9977628635346756,
+    "horizontal": 0.9102844638949672,
+    "diagonal": 0.8525748906092225,
+    "control": 0.8536666666666667
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 18,
+    "horizontal": 180,
+    "diagonal": 330
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 0.9,
+    "horizontal": 4.5,
+    "diagonal": 5.5
+   }
+  },
+  {
+   "width": 128,
+   "model": "w/L6d128",
+   "rates": {
+    "vertical": 0.9973900074571216,
+    "horizontal": 0.9540481400437637,
+    "diagonal": 0.9506900033658701,
+    "control": 0.9196666666666666
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 45,
+    "horizontal": 210,
+    "diagonal": 320
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 2.25,
+    "horizontal": 5.25,
+    "diagonal": 5.333333333333333
+   }
+  },
+  {
+   "width": 128,
+   "model": "x/L6d128_s2",
+   "rates": {
+    "vertical": 0.9977628635346756,
+    "horizontal": 0.953650288442411,
+    "diagonal": 0.9530461124200605,
+    "control": 0.92
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 30,
+    "horizontal": 290,
+    "diagonal": 340
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 60,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 1.5,
+    "horizontal": 4.833333333333333,
+    "diagonal": 5.666666666666667
+   }
+  },
+  {
+   "width": 192,
+   "model": "w/L6d192",
+   "rates": {
+    "vertical": 0.9981357196122297,
+    "horizontal": 0.9528545852397056,
+    "diagonal": 0.9442948502187816,
+    "control": 0.939
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 200,
+    "horizontal": 200,
+    "diagonal": 430
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 10.0,
+    "horizontal": 5.0,
+    "diagonal": 7.166666666666667
+   }
+  },
+  {
+   "width": 192,
+   "model": "x/L6d192_s2",
+   "rates": {
+    "vertical": 0.997638578175491,
+    "horizontal": 0.9508653272329421,
+    "diagonal": 0.9446314372265231,
+    "control": 0.9373333333333334
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 57,
+    "horizontal": 180,
+    "diagonal": 340
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 40
+   },
+   "ratio": {
+    "vertical": 2.85,
+    "horizontal": 4.5,
+    "diagonal": 8.5
+   }
+  },
+  {
+   "width": 256,
+   "model": ".",
+   "rates": {
+    "vertical": 0.9991300024857072,
+    "horizontal": 0.9486771434255022,
+    "diagonal": 0.9454729047458769,
+    "control": 0.9476666666666667
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 3000,
+    "horizontal": 290,
+    "diagonal": 770
+   },
+   "D80": {
+    "vertical": 15,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 200.0,
+    "horizontal": 7.25,
+    "diagonal": 12.833333333333334
+   }
+  },
+  {
+   "width": 256,
+   "model": "w/main_s2",
+   "rates": {
+    "vertical": 0.9982600049714143,
+    "horizontal": 0.9482792918241496,
+    "diagonal": 0.9459777852574891,
+    "control": 0.9453333333333334
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 2100,
+    "horizontal": 340,
+    "diagonal": 1000
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 105.0,
+    "horizontal": 8.5,
+    "diagonal": 16.666666666666668
+   }
+  },
+  {
+   "width": 256,
+   "model": "w/main_s3",
+   "rates": {
+    "vertical": 0.998011434253045,
+    "horizontal": 0.9478814402227969,
+    "diagonal": 0.9464826657691013,
+    "control": 0.9416666666666667
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 2000,
+    "horizontal": 260,
+    "diagonal": 440
+   },
+   "D80": {
+    "vertical": 15,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 133.33333333333334,
+    "horizontal": 6.5,
+    "diagonal": 7.333333333333333
+   }
+  },
+  {
+   "width": 512,
+   "model": "w/L6d512",
+   "rates": {
+    "vertical": 0.9993785732040765,
+    "horizontal": 0.9500696240302368,
+    "diagonal": 0.9429485021878156,
+    "control": 0.953
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 8400,
+    "horizontal": 420,
+    "diagonal": 1500
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 40,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 420.0,
+    "horizontal": 10.5,
+    "diagonal": 25.0
+   }
+  },
+  {
+   "width": 512,
+   "model": "x/L6d512h16",
+   "rates": {
+    "vertical": 0.9986328610489684,
+    "horizontal": 0.9522578078376766,
+    "diagonal": 0.9478290138000673,
+    "control": 0.9546666666666667
+   },
+   "gated": {
+    "vertical": true,
+    "horizontal": true,
+    "diagonal": true
+   },
+   "N80": {
+    "vertical": 7200,
+    "horizontal": 450,
+    "diagonal": 1400
+   },
+   "D80": {
+    "vertical": 20,
+    "horizontal": 60,
+    "diagonal": 60
+   },
+   "ratio": {
+    "vertical": 360.0,
+    "horizontal": 7.5,
+    "diagonal": 23.333333333333332
+   }
+  }
+ ],
+ "X3_d80_close": {
+  "x/L6d64_s2": {
+   "vertical": true,
+   "horizontal": true,
+   "diagonal": true
+  },
+  "x/L6d128_s2": {
+   "vertical": true,
+   "horizontal": false,
+   "diagonal": true
+  },
+  "x/L6d192_s2": {
+   "vertical": true,
+   "horizontal": true,
+   "diagonal": false
+  },
+  "x/L6d512h16": {
+   "vertical": true,
+   "horizontal": false,
+   "diagonal": true
+  }
+ },
+ "X3_spearman": {
+  "vertical": {
+   "n": 11,
+   "rho": 0.9816498172140428
+  },
+  "horizontal": {
+   "n": 11,
+   "rho": 0.8864278234614477
+  },
+  "diagonal": {
+   "n": 11,
+   "rho": 0.9029326148902751
+  }
+ },
+ "x9": {
+  "w/L6d64": {
+   "summary": {
+    "vertical": {
+     "neurons": 16,
+     "rot1": 110,
+     "rot2": 120,
+     "rot_median": 115.0,
+     "rot_never": false
+    },
+    "horizontal": {
+     "neurons": 130,
+     "rot1": 290,
+     "rot2": 280,
+     "rot_median": 285.0,
+     "rot_never": false
+    },
+    "diagonal": {
+     "neurons": 360,
+     "rot1": 540,
+     "rot2": 590,
+     "rot_median": 565.0,
+     "rot_never": false
+    }
+   },
+   "holds": true
+  },
+  "w/L6d512": {
+   "summary": {
+    "vertical": {
+     "neurons": 8400,
+     "rot1": 2900,
+     "rot2": 3100,
+     "rot_median": 3000.0,
+     "rot_never": false
+    },
+    "horizontal": {
+     "neurons": 420,
+     "rot1": 3700,
+     "rot2": 3700,
+     "rot_median": 3700.0,
+     "rot_never": false
+    },
+    "diagonal": {
+     "neurons": 1500,
+     "rot1": 4700,
+     "rot2": 4600,
+     "rot_median": 4650.0,
+     "rot_never": false
+    }
+   },
+   "holds": true
+  }
+ },
+ "predictions_hold": {
+  "x1": false,
+  "x2": null,
+  "x3": true,
+  "x4": false,
+  "x5": true,
+  "x6": true,
+  "x7": false,
+  "x8": true,
+  "x9": true
+ },
+ "n_hold": 5,
+ "n_scored": 8
+}

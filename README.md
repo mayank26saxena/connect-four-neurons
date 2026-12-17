@@ -9,7 +9,7 @@ The project takes Goodfire's "Neurons as an Interpretable Basis" (Tigges et al.,
 setting with ground truth: are single neurons a good unit of analysis, what does the model compute, and would an AI agent that
 describes neurons one at a time (a "Neuron Scientist") find the parts that actually drive a behaviour?
 
-Every test was written into [docs/PLAN.md](docs/PLAN.md) (dated addenda a-u) before it was run; [docs/LOG.md](docs/LOG.md) is the
+Every test was written into [docs/PLAN.md](docs/PLAN.md) (dated addenda a-x) before it was run; [docs/LOG.md](docs/LOG.md) is the
 dated lab notebook with every number, including the predictions that failed.
 
 ## Main findings
@@ -21,8 +21,14 @@ dated lab notebook with every number, including the predictions that failed.
   80% of the push towards blocking a vertical three (addendum s). Read from input to output: attention head 2 of layer 0 gathers
   the opponent's recent moves; 15 directions (3,000 neurons would be needed for the same share) carry the threat through layers
   1-4; 36 single-neuron "column alarms" in layer 5 push the move. Switching each step off drops vertical blocks from 100% to 73%,
-  64% and 70% (addenda t, u). Horizontal and diagonal threats need 40 and 60 directions, or 290 and 770 neurons, and no neuron
-  circuit within the cap.
+  64% and 70% (addenda t, u). Horizontal and diagonal threats have no neuron circuit within the cap; upstream they need 290 and
+  770 neurons.
+- **Upstream, neurons are not the most compact units** (addendum x). Placed one at a time, 12, 15 and 16 contrast directions carry
+  80% of what layers 0-4 carry for vertical, horizontal and diagonal threats (the earlier counts of 15, 40 and 60 came from equal
+  steps per layer). Neurons beat random rotations for horizontal (290 vs 1,800) and diagonal (770 vs 2,500) threats but not for
+  vertical ones (3,000 vs 1,700), and PCA beats neurons for all three (190, 48 and 150).
+- **The circuit recurs across training runs and widths** (addenda w, x). Two retrained copies grow the same parts. From 64 to 512
+  wide, the vertical threat keeps needing about 15-20 directions while its neurons grow from 16 to 8,400.
 - **A blind describing agent found the circuit where single neurons do the work.** Given the 20 most important circuit neurons
   shuffled among 20 matched decoys and 10 random directions, and told nothing about blocking, a fresh agent per unit wrote a rule
   that picks out "block in this column" for 14 of the 20 circuit neurons and 2 of the 20 decoys (pre-registered bar: at least 10
@@ -36,7 +42,7 @@ dated lab notebook with every number, including the predictions that failed.
 
 ## Write-up
 
-Post: [An AI Agent Found Most of the Neurons That Block a Connect Four Threat](https://mayank26saxena.github.io/blog/connect-four-blocking-neurons/), with an [interactive demo](https://mayank26saxena.github.io/blog/connect-four-blocking-neurons/demo/index.html) and a [neuron atlas](https://mayank26saxena.github.io/blog/connect-four-blocking-neurons/atlas/index.html).
+Post: [How a Small Transformer Blocks a Vertical Threat in Connect Four](https://mayank26saxena.github.io/blog/connect-four-blocking-neurons/), with an [interactive demo](https://mayank26saxena.github.io/blog/connect-four-blocking-neurons/demo/index.html) and a [neuron atlas](https://mayank26saxena.github.io/blog/connect-four-blocking-neurons/atlas/index.html).
 
 - Blog post: [docs/blog/post/](docs/blog/post/) (built by `scripts/42_build_post.py`, which fills every number from `results/` and
   fails on any mismatch), with an interactive demo ([docs/blog/post/demo/](docs/blog/post/demo/)) and a browsable neuron atlas
@@ -52,6 +58,7 @@ c4n/                 engine bindings, concept labels, model, analysis, tactics, 
 scripts/01-24        model, data, training and the neuron / concept / width / validity / world-model studies (see REPRODUCE.md)
 scripts/30-46        Neuron Scientist studies (q), (r) and the blind test on the blocking circuit, the circuit itself, the vertical map
 scripts/42-47        blog post, atlas data and the publishing bundle
+scripts/48-58        what neurons write (v); seeds, widths and the training timeline (w); other bases and matched switches (x)
 configs/             every hyperparameter (base.yaml = main run; others = sweeps, ladder, studies)
 results/             every result file, each with a .meta.json (source hash, config, environment, output hash)
 ns/, ns2/, ns3/      the three agent studies: prompts, frozen descriptions, the agents' work folders, orchestrator logs, reports
@@ -87,7 +94,8 @@ replaced with `{REPO}` before release.
 ## Limits
 
 One small model and one tactic studied end to end; the neuron-first method works for vertical threats, where single neurons do the
-work, and not for horizontal or diagonal ones. Switches use mean ablation, and they also cost ordinary play. See the post's Limits
+work, and not for horizontal or diagonal ones. The switches also cost ordinary play, under both mean and resample ablation. The
+sparse autoencoder baseline missed its adequacy bar and is not scored. See the post's Limits
 section and docs/LOG.md for every failed prediction.
 
 ## Reference

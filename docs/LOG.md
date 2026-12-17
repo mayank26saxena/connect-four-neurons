@@ -863,3 +863,82 @@ The direct-logit alignment of the alarm neurons is already 92% at step 200, befo
 measure. The vertical blocker forms before the full board representation; horizontal and diagonal blocking form with it. This
 fits Appendix E's untested guess (vertical needs one column's recent history, which attention gathers; the others need the
 board). One seed.
+
+## (x) fair baselines, matched switches, second seed per width: 2026-12-05
+
+Run on one Secure RTX 4000 Ada pod ($0.28/hr, about 7.3 h, about $2.10; a Community 4090 without a public SSH port was
+dropped after a minute). Results: results/bases.json, results/resample_switches.json, results/x/*, results/w/L6d64|L6d512/
+bases.json, results/x_summary.json (scripts/56, 57, 58). Scored as written: 5 of 8 scored predictions hold (x-3, x-5, x-6, x-8,
+x-9); x-1, x-4, x-7 fail; x-2 is not scored because the autoencoder missed the adequacy bar (layer 0: 37% dead latents; layer
+4: unexplained variance 0.19).
+
+**Deviation found after the run (X1 unit counts).** PLAN (x) defines a unit patch as replacement, a' = a + (a_twin - a) Q_S Q_S^T,
+as in (t). scripts/56 instead adds the recorded difference, a' = a + (a_twin_rec - a_clean_rec) Q_S Q_S^T, to the current
+activation. With units patched in several layers at once, upstream patches already move downstream activations, so the
+additive version overshoots and needs fewer units: neuron N80 is 1,200 / 130 / 200 (vertical / horizontal / diagonal) against
+3,000 / 290 / 770 for the same rule with replacement in (t). Every basis in X1 (neurons, rotations, PCA, autoencoder) used the
+additive patch, so they are comparable with each other but not with (t), and not with D80f, which used replacement. The x-9
+width runs used the same additive patch. These numbers are kept as the additive variant; the pre-registered replacement version
+needs a rerun before any X1 number is used.
+
+X1, additive patch, main model (units for 80% of what layers 0-4 carry; confirmation effects 0.76-0.83 throughout):
+
+| | neurons | rotations (2) | PCA | autoencoder | contrast directions, greedy (replacement) |
+|---|---|---|---|---|---|
+| vertical | 1,200 | 890 / 900 | 88 | 1,900 | 12 (layers 1-4) |
+| horizontal | 130 | 1,200 / 1,300 | 31 | 170 | 15 (12 in layer 0) |
+| diagonal | 200 | 1,700 / 1,800 | 48 | 290 | 16 (all in layer 0) |
+
+- D80f, which does not depend on the deviation: with a step-of-one allocation, horizontal and diagonal threats need 15 and 16
+  directions, not 40 and 60. The equal-per-layer count of (t) forced directions into layers that do not need them. The post's
+  "horizontal and diagonal need 2-4x the directions" ((w-8)) is an artefact of that count.
+- Width (additive): 6x64 neurons 14 / 42 / 88 against rotations 78 / 125 / 260; 6x512 neurons 5,600 / 290 / 1,100 against
+  1,750 / 3,100 / 4,050. Neurons beat rotations for horizontal and diagonal at every width, and not for vertical at 256 or 512.
+
+X2, matched (resample) switches. Intact: vertical 99.9%, other play 94.8%. Alarms resampled: vertical 62.6%, other play 86.7%
+(mean ablation: 69.8%, 80.4%); random last-layer neurons: no change (x-6 holds). Head resampled: vertical 49.9%, other play
+67.5% (mean: 72.8%, 90.4%). Directions resampled: 57.4%, 76.3% (mean: 64.4%, 83.6%). Resampling makes the alarms look more
+vertical-specific and the head and directions less.
+
+X3, second seed per width: vertical N80 18 / 30 / 57 / 7,200 at 64 / 128 / 192 / 512 (16 heads); Spearman of width against
+N80/D80 over 11 models 0.98 / 0.89 / 0.90. x-8 holds (16-head 512 model 7,200 against 8,400). x-7 fails on its first half:
+three equal-allocation D80 values moved by one grid step of 20 (horizontal 60 at 128 and 512, diagonal 40 at 192).
+
+### (x) rerun of X1 and the 6x64 rotations with the replacement patch: 2026-12-09
+
+scripts/56 now patches as PLAN (x) specifies: a' = a + (a_twin - a) Q_S Q_S^T from the current activation (autoencoder:
+a' = a + (z(a_twin) - z(a))[S] W_dec[S]). The additive run is kept as bases_additive.json (main, 6x64, 6x512). One RTX PRO 4000
+pod ($0.57/hr, 1.5 h; an A40 without a public IP was dropped after a few minutes); $0.87 in all. Neuron N80 now equals (t)
+exactly (3,000 / 290 / 770), which confirms the deviation was the whole gap.
+
+X1, replacement patch, main model (confirmation effects 0.79-0.82, intervals about +/-0.01):
+
+| | neurons | rotations (2) | PCA | autoencoder | greedy contrast directions |
+|---|---|---|---|---|---|
+| vertical | 3,000 | 1,700 / 1,700 | 190 | 19,000 | 12 (layers 1-4: 2,2,3,5) |
+| horizontal | 290 | 1,800 / 1,800 | 48 | 580 | 15 (12 in layer 0) |
+| diagonal | 770 | 2,500 / 2,500 | 150 | 1,800 | 16 (all in layer 0) |
+
+- Neurons beat random rotations for horizontal (6.2x) and diagonal (3.2x), not for vertical (rotations need 0.57x as many).
+  x-1 fails on vertical.
+- PCA of activations, which never sees the threat, needs 4-16x fewer units than neurons. x-4 (PCA within 2x of rotations)
+  fails: PCA is far more compact.
+- The autoencoder again misses the adequacy bar (layer 0: 40% dead latents; layer 4: unexplained variance 0.19); x-2 not
+  scored. Its counts are the largest for vertical.
+- Greedy directions are fewest everywhere (x-3 holds); 12 < 15 < 16 and none above the coarse count (x-5 holds).
+- 6x64, neurons against rotations: vertical 16 vs 110 / 120, horizontal 130 vs 290 / 280, diagonal 360 vs 540 / 590; x-9
+  holds on this model (1.5x bar: horizontal 2.2x, diagonal 1.6x). 6x512 has only the additive run, so x-9 is left unscored.
+
+Score as of this rerun: 4 of 7 scored hold (x-3, x-5, x-6, x-8); x-1, x-4, x-7 fail; x-2 and x-9 unscored.
+
+### (x) 6x512 rotations with the replacement patch, and close of the experiments: 2026-12-09
+
+One L4 pod ($0.69/hr, 3.6 h, $2.58; cheaper types sold out between listing and request). Neuron N80 again matches
+(w) exactly (vertical 8,400). Neurons against rotations (two seeds): vertical 8,400 vs 2,900 / 3,100; horizontal 420 vs
+3,700 / 3,700; diagonal 1,500 vs 4,700 / 4,600. x-9 holds (rotations need 8.8x and 3.1x the neurons for horizontal and
+diagonal on 6x512; 2.2x and 1.6x on 6x64). As on the main model, rotations beat neurons for vertical at 256 and 512 wide, and
+neurons win at 64 wide.
+
+Final (x) score: 5 of 8 scored predictions hold (x-3, x-5, x-6, x-8, x-9); x-1, x-4, x-7 fail; x-2 unscored (autoencoder
+inadequate). (x) cost about $5.55 in all ($2.10 + $0.87 + $2.58). Experiments are closed here; the (y) studies are not run and go
+into the post as next steps.
