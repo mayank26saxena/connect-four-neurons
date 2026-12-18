@@ -308,7 +308,7 @@ def main():
         "switch": {"acc": A, "n": N},
         "circuit": {"att_opp": pa["last_mover_any"], "head_eff": o["vertical"]["T3"]["top_effect"], "d80": o["vertical"]["T2"]["d80"],
                     "dirs_eff": o["vertical"]["T2"]["confirm_effect"], "n_alarm": len(R_), "alarm_eff": vm["readout_confirm_effect"],
-                    "alarm_share": vm["u3_alarms"]["share_promote_equals_best_col"], "v_circuit": so["vertical"]["size"],
+                    "alarm_share": vm["u3_alarms"]["share_promote_equals_best_col"], "v_circuit": so["vertical"]["size"], "v_up": sum(vm["circuit"]["by_layer"][str(l)] for l in range(5)),
                     "acc": {k: A[k]["vertical"] for k in ("none", "head", "directions", "readout")}},
         "ladder": [{"size": s, "colour": a, "spec": sp} for a, sp, s in runs],
         "coverage": {k: {"share": c[k]["share"], "ci": c[k]["ci95"]} for k in ("neuron", "rotation", "probe")},
@@ -326,8 +326,8 @@ def main():
     }
 
     def fmt(v, f):
-        return {"i": lambda: f"{v:,}", "m1": lambda: f"{v / 1e6:.1f}M", "p0": lambda: f"{100 * v:.0f}%", "p1": lambda: f"{100 * v:.1f}%",
-                "pt0": lambda: f"{100 * v:.0f}", "f0": lambda: f"{v:.0f}", "f1": lambda: f"{v:.1f}", "f2": lambda: f"{v:.2f}", "s": lambda: str(v)}[f]()
+        return {"i": lambda: f"{round(v):,}", "m1": lambda: f"{v / 1e6:.1f}M", "p0": lambda: f"{100 * v:.0f}%", "p1": lambda: f"{100 * v:.1f}%",
+                "pt0": lambda: f"{int(round(100 * v)):d}", "f0": lambda: f"{v:.0f}", "f1": lambda: f"{v:.1f}", "f2": lambda: f"{v:.2f}", "s": lambda: str(v)}[f]()
 
     def sub(mt):
         k, f = mt.group(1), mt.group(2)

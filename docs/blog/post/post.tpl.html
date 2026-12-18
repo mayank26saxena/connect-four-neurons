@@ -16,7 +16,7 @@
 <header class="top"><div class="col">
   <p class="kicker">Interpretability · research note</p>
   <h1>How a Small Transformer Blocks a <span class="hi">Vertical Threat</span> in Connect Four</h1>
-  <p class="standfirst">A {{params}}-parameter transformer learns to block your threats. We traced how it blocks a vertical one, from one attention head to seven column alarms, checked that retrained and wider models do it the same way, and tested whether an AI agent describing its neurons blind would have found the parts.</p>
+  <p class="standfirst">A {{params}}-parameter transformer learns to block your threats. We traced how it blocks a vertical one, from one attention head to a set of column alarms, and tested whether an AI agent describing its neurons blind would have found the parts.</p>
   <div class="meta"><span><b>Mayank Saxena</b></span><span>November 2026</span><span><a href="https://github.com/mayank26saxena/connect-four-neurons">Code and data</a></span></div>
 </div></header>
 
@@ -25,7 +25,7 @@
   <div class="demo-text">
     <p class="kick">Interactive demo</p>
     <p class="demo-h">Play against the model and watch it block</p>
-    <p>A live copy of the model runs in your browser. Stack three stones and watch all {{n_neurons|i}} neurons respond, follow the threat from one attention head to seven column alarms, and switch each part off.</p>
+    <p>Stack three stones, watch all {{n_neurons|i}} neurons respond, and switch each part off.</p>
     <p class="demo-links"><a class="btn" href="demo/">Open the demo →</a><a href="../neuron-atlas/">Browse every neuron →</a></p>
   </div>
 </figure>
@@ -35,8 +35,6 @@
   <p class="ledger-head">In short</p>
   <ul class="ledger">
     <li><span class="k">{{v_circuit|i}} neurons<small>of {{n_neurons|i}}</small></span><span>carry 80% of the push to block a vertical three: one attention head gathers the opponent's recent moves, {{d80_vertical|i}} directions carry the threat, and {{n_alarm|i}} column alarms in the last layer make the move. Without the alarms, vertical blocks fall from {{acc_none_vertical}} to {{acc_readout_vertical}}. Two copies retrained from new random starts grow the same three parts.</span></li>
-    <li><span class="k">{{w_d80v_lo|i}}–{{w_d80v_hi|i}} directions<small>at every width</small></span><span>From {{w_wmin|i}} to {{w_wmax|i}} wide, the directions needed stay flat while the neurons grow from {{w_n80v_lo|i}} to {{w_n80v_hi|i}}. We had predicted the opposite.</span></li>
-    <li><span class="k">{{xb_rot_vertical|i}} &lt; {{xb_neurons_vertical|i}}<small>rotations against neurons</small></span><span>Upstream, random rotations beat neurons for the vertical threat. Neurons win for horizontal and diagonal threats, but a plain PCA beats them everywhere.</span></li>
     <li><span class="k">{{tb_circ_hit|i}} of 20<small>found blind</small></span><span>An AI agent describing neurons blind wrote a "block in this column" rule for {{tb_circ_hit|i}} of the 20 key neurons and {{tb_dec_hit|i}} of 20 decoys. Its words alone could not tell them apart; its rules could.</span></li>
   </ul>
   <p class="lead">We trained a small transformer to play Connect Four from move lists alone. It has {{n_layer|i}} layers, learned from {{train_games|i}} games played by a search engine, and picks one of the engine's best moves {{agree}} of the time. When the opponent stacks three stones with the cell above empty, it blocks on top {{acc_none_vertical}} of the time. This post traces how.</p>
@@ -55,12 +53,12 @@
   <p>To find the parts that block, we compared each threat position with its twin: the same game with the opponent's last move played somewhere harmless. Swapping a part's activity in from the twin shows how much of the push towards the block it carries (<a href="#appendix-b">Appendix B</a>). By a rule fixed in advance, the smallest set of neurons carrying 80% of the push has {{v_circuit|i}} members: {{v_up|i}} in layers 0–4 and {{v_l5|i}} in the last layer. It works in four steps (Figure 2).</p>
   <figure class="fig" id="fig-circuit">
     <p class="fig-title">Four steps from your stones to the block</p>
-    <p class="fig-sub">The vertical-block circuit; on the right, vertical blocks with each step switched off</p>
+    <p class="fig-sub">The vertical-block circuit, top to bottom. "Push": how strongly the model leans towards the blocking move; the steps form a chain, so their shares overlap rather than add up. On the right: how often the model still blocks with that step switched off.</p>
     <div class="chart"></div>
-    <figcaption><b>Figure 2:</b> switching a step off drops vertical blocks from {{acc_none_vertical}} to the number under it. <a href="demo/">Try it in the demo →</a></figcaption>
+    <figcaption><b>Figure 2:</b> the intact model blocks {{acc_none_vertical}} of vertical threats; switching off any one step leaves {{acc_directions_vertical}}–{{acc_head_vertical}}. <a href="demo/">Try it in the demo →</a></figcaption>
   </figure>
   <p><b>It gathers your recent moves.</b> Head 2 of layer 0 puts {{att_opp}} of its attention on the moves of the player who just moved, mostly the latest two. A vertical three is usually built from those moves; on its own the head carries {{head_vertical}} of the push.</p>
-  <p><b>The threat travels as a few directions.</b> Inside layers 0–4, no small set of neurons holds the threat: to remove 80% of what those layers carry, {{n80_vertical|i}} of their neurons must be patched. A few <i>directions</i>, patterns across many neurons at once, do it instead. For each layer we keep the top principal directions of the differences between threat positions and their twins. {{dir_per_layer|i}} per layer, {{d80_vertical|i}} in all, carry {{d80_v_conf}} (Figure 3); placed one at a time where they help most, {{xb_d80f_vertical|i}} suffice, all in layers 1–4. The circuit needs only {{v_circuit|i}} neurons because all of this reaches the move through the last layer, where single neurons do the work.</p>
+  <p><b>The threat travels as a few directions.</b> Inside layers 0–4, no small set of neurons holds the threat: to remove 80% of what those layers carry, {{n80_vertical|i}} of their neurons must be patched. A few <i>directions</i>, patterns across many neurons at once, do it instead. For each layer we keep the top principal directions of the differences between threat positions and their twins. {{dir_per_layer|i}} per layer, {{d80_vertical|i}} in all, carry {{d80_v_conf}} (Figure 3). The circuit needs only {{v_circuit|i}} neurons because all of this reaches the move through the last layer, where single neurons do the work.</p>
 <figure class="fig" id="fig-curves">
     <p class="fig-title">Upstream, vertical blocking lives in {{d80_vertical|i}} directions but needs {{n80_vertical|i}} neurons</p>
     <p class="fig-sub">Share of the push towards the block removed by patching the top k neurons or top k directions of layers 0–4, by threat orientation (log scale)</p>
@@ -69,7 +67,7 @@
     <figcaption><b>Figure 3:</b> vertical threats need {{d80_vertical|i}} directions or {{n80_vertical|i}} neurons; horizontal threats {{d80_horizontal|i}} or {{n80_horizontal|i}}, diagonal ones {{d80_diagonal|i}} or {{n80_diagonal|i}}. Equal steps per layer overstate the last two: placed one at a time, they need {{xb_d80f_horizontal|i}} and {{xb_d80f_diagonal|i}}.</figcaption>
   </figure>
   <p><b>Seven column alarms make the move.</b> All {{n_alarm|i}} last-layer neurons in the circuit respond to a threat in one column, and {{alarm_share}} of them push the move towards exactly that column: a set of alarms for each of the seven columns. The directions feed them, and the alarms alone carry {{alarm_eff}} of the push.</p>
-  <p><b>Switch them off.</b> On held-out games, switching off the alarms drops vertical blocks from {{acc_none_vertical}} to {{acc_readout_vertical}}; the head gives {{acc_head_vertical}} and the directions {{acc_directions_vertical}}. Random parts of the same size change nothing. Ordinary play suffers too (Figure 4). Switched off by taking values from another game instead of the average, the alarms look more specific to vertical blocks and the head and directions less (<a href="#appendix-l">Appendix L</a>).</p>
+  <p><b>Switch them off.</b> On held-out games, switching off the alarms drops vertical blocks from {{acc_none_vertical}} to {{acc_readout_vertical}}; the head gives {{acc_head_vertical}} and the directions {{acc_directions_vertical}}. Random parts of the same size change nothing. Ordinary play suffers too (Figure 4; other ways of switching off are in <a href="#appendix-l">Appendix L</a>).</p>
 <figure class="fig" id="fig-switch">
     <p class="fig-title">Each part matters most for vertical blocks, but none is purely a vertical-block part</p>
     <p class="fig-sub">How often the model makes the right move, intact (open) and with one part switched off (filled), on held-out positions</p>
@@ -79,8 +77,7 @@
   </figure>
 
   <h3 id="robust">Retrained and wider models do it the same way</h3>
-  <p>We retrained the model twice from new random starts and reran every step. Both play as well (vertical blocks at least {{w_seed_vblock_min}}) and grow the same parts: a layer-0 head that gathers the opponent's recent moves {{w_seed_d80v}} directions upstream, and {{w_seed_R}} last-layer alarms, every one pushing its own column. Switching the alarms off drops vertical blocks to {{w_seed_alarm_off}}; random neurons change them by at most {{w_seed_rand_max|pt0}} points.</p>
-  <p>We then trained six-layer models from {{w_wmin|i}} to {{w_wmax|i}} wide. The vertical threat takes {{w_d80v_lo|i}}–{{w_d80v_hi|i}} directions upstream at every width, but the neurons it needs grow from {{w_n80v_lo|i}} to {{w_n80v_hi|i}} (Figure 5). A second run at every width agrees (rank correlation of width with neurons per direction at least {{x_rho_h}}). We had predicted that more room would spread horizontal and diagonal threats over fewer neurons per direction; the opposite held.</p>
+  <p>Two copies retrained from new random starts grow the same parts: a layer-0 head that gathers the opponent's recent moves, {{w_seed_d80v}} directions, and {{w_seed_R}} alarms; switching their alarms off drops vertical blocks to {{w_seed_alarm_off}}. In six-layer models from {{w_wmin|i}} to {{w_wmax|i}} wide, the vertical threat takes {{w_d80v_lo|i}}–{{w_d80v_hi|i}} directions at every width, while the neurons it needs grow from {{w_n80v_lo|i}} to {{w_n80v_hi|i}} (Figure 5). We had predicted that more room would make neurons tidier; the opposite held (<a href="#appendix-k">Appendix K</a>).</p>
   <figure class="fig" id="fig-width">
     <p class="fig-title">Wider models need many more neurons for the same threat, but the same number of directions</p>
     <p class="fig-sub">Units of layers 0–4 needed to remove 80% of the push towards the block, by model width (log scale)</p>
@@ -89,47 +86,31 @@
     <figcaption><b>Figure 5:</b> lines: the first training run at each width; rings: two more runs at width 256 and one more at each other width (the second 512-wide run has 16 heads). Directions are counted in steps of five, one per layer.</figcaption>
   </figure>
 
-  <h3 id="bases">Are neurons the right units upstream?</h3>
-  <p>A neuron count means little on its own, so we repeated it in other bases of layers 0–4: random rotations, principal components of the activations (PCA, fitted without labels), a sparse autoencoder, and the contrast directions placed one at a time (Figure 6). For horizontal and diagonal threats, rotations need {{xb_rot_over_n_h}}× and {{xb_rot_over_n_d}}× as many units as neurons, also 64 and 512 wide. For vertical threats neurons lose ({{xb_neurons_vertical|i}} against {{xb_rot_vertical|i}}), and PCA beats neurons everywhere, by {{xb_n_over_pca_lo}}× to {{xb_n_over_pca_hi}}×. Upstream, the vertical threat is a low-dimensional pattern that neurons cut across; only the last layer turns it into single neurons.</p>
-  <figure class="fig" id="fig-bases">
-    <p class="fig-title">Neurons beat random rotations for horizontal and diagonal threats, not vertical ones</p>
-    <p class="fig-sub">Units of layers 0–4 needed to remove 80% of the push towards the block, by basis (main model, log scale)</p>
-    <div class="legend"><span><i style="background:var(--me)"></i>contrast directions</span><span><i style="background:var(--ink-2)"></i>neurons</span><span><i style="background:#8a9194"></i>other bases</span></div>
-    <div class="chart"></div>
-    <figcaption><b>Figure 6:</b> every set removes at least {{xb_conf_lo}} of the push on held-out games. *The autoencoder ({{xb_sae_n_latents|i}} features per layer) missed our bar for a usable one ({{xb_sae_dead0}} of layer-0 features dead) and is not scored (<a href="#appendix-l">Appendix L</a>).</figcaption>
-  </figure>
-
-  <h3 id="writes">What the neurons write</h3>
-  <p>A neuron's fixed output vector is a second way to say what it is for (an idea we took from <a class="cite" href="#ref-shone2026">Shone &amp; Dunlap 2026</a>). Read through the later layers, with our adaptation of the J-lens (<a class="cite" href="#ref-gurnee2026">Gurnee et al. 2026</a>), it names the column a neuron pushes for {{ov_j04}} of measurable neurons in layers 0–4, and neurons chosen only by that reading remove the block where as many random ones do nothing (<a href="#appendix-j">Appendix J</a>).</p>
-
   <h2 id="agent"><span class="no">03</span><span class="nl">Would an AI agent have found them?</span></h2>
-  <p>One way to automate interpretability is to let an AI agent study a neuron like a scientist: find where it fires, propose a rule, test it, describe it (<a class="cite" href="#ref-tigges2026">Tigges et al. 2026</a>). After freezing the circuit, we gave a fresh agent its 20 most important neurons shuffled among 20 look-alike decoys and 10 random directions, without saying what any were for. For {{tb_circ_hit|i}} of the 20 it wrote a rule that picks out "block in this column", e.g. "{{tb_best_desc}}". It did so for {{tb_dec_hit|i}} of the 20 decoys (Figure 7).</p>
+  <p>One way to automate interpretability is to let an AI agent study a neuron like a scientist: find where it fires, propose a rule, test it, describe it (<a class="cite" href="#ref-tigges2026">Tigges et al. 2026</a>). After freezing the circuit, we gave a fresh agent its 20 most important neurons shuffled among 20 look-alike decoys and 10 random directions, without saying what any were for. For {{tb_circ_hit|i}} of the 20 it wrote a rule that picks out "block in this column", e.g. "{{tb_best_desc}}". It did so for {{tb_dec_hit|i}} of the 20 decoys (Figure 6).</p>
 <figure class="fig" id="fig-testb">
     <p class="fig-title">Told nothing about blocking, the agent described {{tb_circ_hit|i}} of the 20 key neurons as block detectors, and {{tb_dec_hit|i}} of 20 decoys</p>
     <p class="fig-sub">Each dot is one unit the agent described blind. Position: how well its rule picks out "the player must block in column X" on unseen games (best F1 over the seven columns and "any column")</p>
     <div class="legend"><span><i style="background:var(--me)"></i>circuit neuron</span><span><i style="background:var(--op)"></i>look-alike decoy</span><span><i style="background:#8a9194"></i>random direction</span><span><i class="dash"></i>pre-registered bar (0.5)</span></div>
     <div class="chart"></div>
-    <figcaption><b>Figure 7:</b> above the bar: {{tb_circ_hit|i}} of 20 circuit neurons, {{tb_dec_hit|i}} of 20 decoys, {{tb_rand_hit|i}} of 10 random directions. Hover a dot to read what the agent wrote.</figcaption>
+    <figcaption><b>Figure 6:</b> above the bar: {{tb_circ_hit|i}} of 20 circuit neurons, {{tb_dec_hit|i}} of 20 decoys, {{tb_rand_hit|i}} of 10 random directions. Hover a dot to read what the agent wrote.</figcaption>
   </figure>
-  <p>The {{tb_miss_l0|i}} layer-0 neurons it "missed" it described exactly, as reacting to where the opponent's last stone landed: the circuit's inputs. The full test is in <a href="#appendix-i">Appendix I</a>, and every description is in the <a href="../neuron-atlas/#library">neuron atlas</a>.</p>
+  <p>The full test, including the misses, is in <a href="#appendix-i">Appendix I</a>; every description is in the <a href="../neuron-atlas/#library">neuron atlas</a>.</p>
   <p><b>What we take away.</b> Describing neurons one at a time works where the model computes with single neurons, as at the end of the vertical block, and misses what lives in directions. Plausible descriptions are cheap: earlier, the agent wrote convincing rules for {{ns_rand_good|i}} of {{ns_rand|i}} random directions. Findings were separated from stories by testing its rules on held-out games against a circuit frozen in advance.</p>
 
   <h2 id="limits"><span class="no">04</span><span class="nl">Limits</span></h2>
   <ul class="limits">
-    <li><strong>Neurons tell the story only at the end.</strong> Upstream, the vertical threat is better described by a dozen directions than by its {{xb_neurons_vertical|i}} neurons, and random rotations do as well as neurons there; horizontal and diagonal threats spread over hundreds of neurons (<a href="#appendix-e">Appendix E</a>).</li>
-    <li><strong>Many predictions failed, and are reported as failures:</strong> {{u_failed|i}} of {{u_total|i}} about the mechanism (<a href="#appendix-b">B</a>), {{ov_failed|i}} of {{ov_total|i}} about what neurons write (<a href="#appendix-j">J</a>), {{pg_failed|i}} of 4 about the training timeline, where an early shortcut makes the first blocks (<a href="#appendix-k">K</a>), and {{x_failed|i}} of {{x_scored|i}} about other bases and second runs (<a href="#appendix-l">L</a>).</li>
-    <li><strong>The agent's words alone do not separate the circuit from the decoys:</strong> a model reading them called {{tb_txt_circ|i}} of 20 circuit neurons and {{tb_txt_dec|i}} of 20 decoys "about the opponent's threat" (<a href="#appendix-i">Appendix I</a>).</li>
-    <li><strong>One tactic and a small model family:</strong> three training runs at width 256 and two at each other width. Most direction counts use steps of five per layer, and the autoencoder baseline was not good enough to score.</li>
+    <li><strong>Neurons tell the story only at the end.</strong> Upstream, the vertical threat needs {{xb_neurons_vertical|i}} neurons; random rotations need fewer and PCA far fewer (<a href="#appendix-l">Appendix L</a>). Horizontal and diagonal threats have no compact neuron circuit (<a href="#appendix-e">Appendix E</a>).</li>
+    <li><strong>The agent's words alone do not separate the circuit from the decoys</strong> ({{tb_txt_circ|i}} of 20 against {{tb_txt_dec|i}} of 20, <a href="#appendix-i">Appendix I</a>); only running its rules does.</li>
+    <li><strong>Many predictions failed;</strong> each is reported in its appendix (<a href="#appendix-b">B</a>, <a href="#appendix-j">J</a>, <a href="#appendix-k">K</a>, <a href="#appendix-l">L</a>). One tactic, one small model family.</li>
   </ul>
 
   <h2 id="next"><span class="no">05</span><span class="nl">What comes next: mapping other concepts</span></h2>
-  <p>The pipeline is reusable: a concept is a short task file, and the same code finds the parts, freezes them and tests an agent against them. Next:</p>
+  <p>The same code finds the parts for any labelled concept, freezes them and tests an agent against them. Next:</p>
   <ul class="limits">
     <li><strong>A model trained to use few weights.</strong> The direct test of whether upstream threats can be neuron-shaped.</li>
     <li><strong>The other tactics.</strong> Taking a win, setting up a fork and avoiding a losing move already have exact labels.</li>
-    <li><strong>Describe directions, not just neurons,</strong> to test whether the agent can read what neurons miss.</li>
     <li><strong>Let the agent find the parts itself:</strong> given a behaviour and the patching tools, scored against a circuit frozen in advance.</li>
-    <li><strong>A map of the game:</strong> every tactic and board concept, the parts that carry it, and whether the agent got it right.</li>
   </ul>
 
   <section class="appendix">
@@ -148,7 +129,7 @@
       <p class="fig-title">Models with a clearer internal board respond more cleanly to board edits</p>
       <p class="fig-sub">Each dot is one trained model; board readability against edit specificity</p>
       <div class="chart"></div>
-      <figcaption><b>Figure 8:</b> across {{n_ladder|i}} models the correlation is {{ladder_r}}; the 6 × 256 models are at the top right.</figcaption>
+      <figcaption><b>Figure 7:</b> across {{n_ladder|i}} models the correlation is {{ladder_r}}; the 6 × 256 models are at the top right.</figcaption>
     </figure>
   </div></details>
   <details class="appx" id="appendix-d"><summary>Appendix D: what worked and what didn't</summary><div class="appx-body"><ul>
@@ -167,7 +148,7 @@
       <p class="fig-title">Single neurons capture far more concepts than random directions, but far fewer than a trained readout</p>
       <p class="fig-sub">Share of the {{n_concepts|i}} concepts read with F1 ≥ 0.5 on held-out games, with 95% intervals</p>
       <div class="chart"></div>
-      <figcaption><b>Figure 9:</b> neurons {{cov_neuron}}, random directions {{cov_rot}}, linear readouts {{cov_probe}}.</figcaption>
+      <figcaption><b>Figure 8:</b> neurons {{cov_neuron}}, random directions {{cov_rot}}, linear readouts {{cov_probe}}.</figcaption>
     </figure>
   </div></details>
   <details class="appx" id="appendix-g"><summary>Appendix G: the first agent runs, before the circuit was known</summary><div class="appx-body">
@@ -189,21 +170,21 @@
     <div class="tscroll"><table class="plain" id="testb-table"></table></div>
   </div></details>
   <details class="appx" id="appendix-j"><summary>Appendix J: reading neurons by what they write, in full</summary><div class="appx-body">
-    <p><b>Design.</b> A neuron in a gated feed-forward block fires with one number and adds that number times a fixed output vector to the model's running state; we read the two signs of the number separately. We read each of the {{ov_used|i}} neuron-signs that fire often enough in three ways: against the seven moves directly; through the later layers, as the average effect of a small push at that point on the moves (our J-lens adaptation); and the same way against readouts of the exact board facts ({{ov_readable|i}} of the {{ov_nconc|i}} facts in our full list can be read from the final layer). Every reading was checked by switching the neuron off where it fires on held-out games. The {{ov_total|i}} predictions were written down before anything ran; {{ov_held|i}} held.</p>
-    <p>Read straight against the seven moves, a neuron's output vector names the column the neuron actually pushes (checked by switching it off) for only {{ov_d03}} of neurons in layers 0–3. Read through the later layers first, with our J-lens adaptation, it names {{ov_j03}} (Figure 10).</p>
+    <p><b>Design.</b> A neuron in a gated feed-forward block fires with one number and adds that number times a fixed output vector to the model's running state; we read the two signs of the number separately. We read each of the {{ov_used|i}} neuron-signs that fire often enough in three ways: against the seven moves directly; through the later layers, as the average effect of a small push at that point on the moves (our adaptation of the J-lens of <a class="cite" href="#ref-gurnee2026">Gurnee et al. 2026</a>; reading output vectors this way follows <a class="cite" href="#ref-shone2026">Shone &amp; Dunlap 2026</a>); and the same way against readouts of the exact board facts ({{ov_readable|i}} of the {{ov_nconc|i}} facts in our full list can be read from the final layer). Every reading was checked by switching the neuron off where it fires on held-out games. The {{ov_total|i}} predictions were written down before anything ran; {{ov_held|i}} held.</p>
+    <p>Read straight against the seven moves, a neuron's output vector names the column the neuron actually pushes (checked by switching it off) for only {{ov_d03}} of neurons in layers 0–3. Read through the later layers first, with our J-lens adaptation, it names {{ov_j03}} (Figure 9).</p>
     <figure class="fig" id="fig-lens">
     <p class="fig-title">A neuron's output names the column it pushes, once it is read through the layers after it</p>
     <p class="fig-sub">Share of neurons whose readout names the column that falls most when the neuron is switched off, by layer</p>
     <div class="legend"><span><i class="ring"></i>read directly against the moves</span><span><i style="background:var(--me)"></i>read through the later layers</span><span><i class="dash"></i>chance (1 in 7)</span></div>
     <div class="chart"></div>
-    <figcaption><b>Figure 10:</b> read through the later layers, the output is right for {{ov_j04}} of {{ov_meas04|i}} neurons in layers 0–4 with a measurable push; in layer 5 the two readings coincide ({{ov_j5}} of {{ov_meas5|i}}).</figcaption>
+    <figcaption><b>Figure 9:</b> read through the later layers, the output is right for {{ov_j04}} of {{ov_meas04|i}} neurons in layers 0–4 with a measurable push; in layer 5 the two readings coincide ({{ov_j5}} of {{ov_meas5|i}}).</figcaption>
   </figure>
-  <p>Removing the {{ov_writers|i}} last-layer neurons that most push a column (including {{ov_writers_r|i}} of the {{n_alarm|i}} alarms) still leaves {{ov_kept}} of vertical blocks. A median of {{ov_med}} more neurons, chosen only because their output reads as that column, removes almost all the rest; as many random neurons remove none (Figure 11). Blocking is spread out, but readable.</p>
+  <p>Removing the {{ov_writers|i}} last-layer neurons that most push a column (including {{ov_writers_r|i}} of the {{n_alarm|i}} alarms) still leaves {{ov_kept}} of vertical blocks. A median of {{ov_med}} more neurons, chosen only because their output reads as that column, removes almost all the rest; as many random neurons remove none (Figure 10). Blocking is spread out, but readable.</p>
     <figure class="fig" id="fig-removal">
     <p class="fig-title">Readable neurons remove the block; the same number of random neurons do nothing</p>
     <p class="fig-sub">Share of {{ov_vpos|i}} held-out vertical threats the model still blocks, as neurons are removed (set to their average)</p>
     <div class="chart"></div>
-    <figcaption><b>Figure 11:</b> readable neurons, added in order of their effect, change the move at {{ov_flip}} of positions; the same number of random neurons, at {{ov_rflip}}.</figcaption>
+    <figcaption><b>Figure 10:</b> readable neurons, added in order of their effect, change the move at {{ov_flip}} of positions; the same number of random neurons, at {{ov_rflip}}.</figcaption>
   </figure>
 <p><b>Neurons are usable without labels.</b> Using six rule-written example boards per column, we picked ten neurons whose output reads as that column. Averaged, they detect "the opponent threatens column c" with AUROC {{ov_zl_lo}} to {{ov_zl_hi}}, matching a readout trained on 40 labelled positions in {{ov_zl_ge40|i}} of 7 columns, and adding their output vectors makes the model play that column at {{ov_st_n}} of ordinary positions ({{ov_st_t}} for a direction trained on labels, {{ov_st_0}} untouched).</p>
     <div class="tscroll"><table class="plain" id="v-table"></table></div>
@@ -219,10 +200,18 @@
       <p class="fig-sub">Measures of the main model at each saved checkpoint (log scale of training steps; shaded: steps 300–600, when the circuit forms)</p>
       <div class="legend"><span><i style="background:var(--me)"></i>vertical blocks</span><span><i style="background:var(--op)"></i>plays the column just played (ordinary positions)</span><span><i style="background:var(--ink-2)"></i>gathering head on the last mover</span><span><i style="background:#8a9194"></i>board readable</span></div>
       <div class="chart"></div>
-      <figcaption><b>Figure 12:</b> vertical blocks jump to {{pg_s25_block}} at step 25 while the model plays the column just played on {{pg_s25_lastcol}} of ordinary positions; the head switches on between steps 300 and 600, and the board becomes readable after step 800.</figcaption>
+      <figcaption><b>Figure 11:</b> vertical blocks jump to {{pg_s25_block}} at step 25 while the model plays the column just played on {{pg_s25_lastcol}} of ordinary positions; the head switches on between steps 300 and 600, and the board becomes readable after step 800.</figcaption>
     </figure>
   </div></details>
   <details class="appx" id="appendix-l"><summary>Appendix L: other bases, matched switches and a second run at every width</summary><div class="appx-body">
+    <p><b>Neurons against other bases.</b> A neuron count means little on its own, so we repeated it in other bases of layers 0–4: random rotations, principal components of the activations (PCA, fitted without labels), a sparse autoencoder, and the contrast directions placed one at a time (Figure 12). For horizontal and diagonal threats, rotations need {{xb_rot_over_n_h}}× and {{xb_rot_over_n_d}}× as many units as neurons. For vertical threats neurons lose ({{xb_neurons_vertical|i}} against {{xb_rot_vertical|i}}), and PCA beats neurons everywhere, by {{xb_n_over_pca_lo}}× to {{xb_n_over_pca_hi}}×. Upstream, the vertical threat is a low-dimensional pattern that neurons cut across; only the last layer turns it into single neurons.</p>
+  <figure class="fig" id="fig-bases">
+    <p class="fig-title">Neurons beat random rotations for horizontal and diagonal threats, not vertical ones</p>
+    <p class="fig-sub">Units of layers 0–4 needed to remove 80% of the push towards the block, by basis (main model, log scale)</p>
+    <div class="legend"><span><i style="background:var(--me)"></i>contrast directions</span><span><i style="background:var(--ink-2)"></i>neurons</span><span><i style="background:#8a9194"></i>other bases</span></div>
+    <div class="chart"></div>
+    <figcaption><b>Figure 12:</b> every set removes at least {{xb_conf_lo}} of the push on held-out games. *The autoencoder ({{xb_sae_n_latents|i}} features per layer) missed our bar for a usable one ({{xb_sae_dead0}} of layer-0 features dead) and is not scored (below).</figcaption>
+  </figure>
     <p><b>Design.</b> Written down before running: {{x_total|i}} predictions about how compact the blocking push is in other bases, the switches under resample ablation, and a second training run at each width. Every basis used the rule of the circuit search: rank units by a fast approximation, patch the top 1,000 exactly, add them in order of effect until 80% of what layers 0–4 carry is removed. A unit is patched by replacing its share of the activation with the twin's. Sets were chosen on one set of games and scored on another. {{x_held|i}} of {{x_scored|i}} scored predictions held; one was not scored.</p>
     <div class="tscroll"><table class="plain">
       <thead><tr><th>Threat</th><th>Neurons</th><th>Random rotations</th><th>PCA</th><th>Autoencoder*</th><th>Directions, one at a time</th></tr></thead>

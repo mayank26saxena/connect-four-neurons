@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="clip.css">
+<style>
+  :root { --split-a: var(--ochre); --split-b: var(--blue); }
+  .title { font-size: 38px; }
+  .main { display: flex; gap: 56px; margin: 30px 0 0; }
+  .left { width: 360px; flex: none; }
+  .bd { display: block; }
+  .bcap { font: 500 16px/1.35 var(--sans); color: var(--ink-2); margin: 10px 0 0; }
+  .dots { display: flex; gap: 7px; margin: 16px 0 0; }
+  .dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--blue); }
+  .dots i.on { background: var(--blue); }
+  .dcap { font: 500 15px var(--sans); color: var(--muted); margin: 8px 0 0; }
+  .right { flex: 1; }
+  .heads { margin: 0; gap: 72px; }
+  .parts { display: flex; align-items: stretch; gap: 0; margin: 34px 0 0; }
+  .part { flex: 1; border: 1.5px solid var(--rule); border-radius: 8px; padding: 14px 16px 16px; position: relative; background: #fff; }
+  .part .pk { font: 600 13px var(--mono); color: var(--muted); margin: 0 0 6px; }
+  .part .pt { font: 650 21px/1.2 var(--sans); margin: 0; letter-spacing: -.01em; }
+  .part .ps { font: 400 16px/1.35 var(--sans); color: var(--ink-2); margin: 6px 0 0; }
+  .part .off { position: absolute; right: 12px; top: 12px; font: 700 12px var(--sans); letter-spacing: .1em; color: #fff; background: var(--terra); border-radius: 3px; padding: 4px 7px; opacity: 0; }
+  .arrow { width: 34px; flex: none; display: grid; place-items: center; color: var(--axis); font: 600 24px var(--sans); }
+  .note { font: 400 15px/1.4 var(--sans); color: var(--muted); margin: 18px 0 0; }
+</style></head>
+<body><div class="stage" id="stage">
+  <p class="kicker">Connect Four · interpretability</p>
+  <h1 class="title">A small transformer blocks a vertical threat in three steps</h1>
+  <div class="split"></div>
+  <span class="url">mayank26saxena.github.io/blog</span>
+  <div class="main">
+    <div class="left">
+      <svg class="bd" id="board" width="360" height="330" viewBox="0 0 360 330"></svg>
+      <p class="bcap">You stack three in column 3. The model has to block on top.</p>
+      <div class="dots" id="dots"></div>
+      <p class="dcap" id="dcap"></p>
+    </div>
+    <div class="right">
+      <div class="heads">
+        <div class="head"><div class="v" style="color:var(--t-blue)"><span id="h1">100</span><small>%</small></div><div class="c">of vertical threats blocked</div></div>
+        <div class="head"><div class="v" style="color:var(--ink-2)"><span id="h2">95</span><small>%</small></div><div class="c">of ordinary moves still strong</div></div>
+      </div>
+      <div class="parts" id="parts">
+        <div class="part" data-part="head"><span class="off">OFF</span><p class="pk">layer 0</p><p class="pt">One attention head</p><p class="ps">gathers your recent moves</p></div>
+        <div class="arrow">→</div>
+        <div class="part" data-part="directions"><span class="off">OFF</span><p class="pk">layers 1–4</p><p class="pt">15 directions</p><p class="ps">carry the threat forward</p></div>
+        <div class="arrow">→</div>
+        <div class="part" data-part="readout"><span class="off">OFF</span><p class="pk">layer 5</p><p class="pt">36 column alarms</p><p class="ps">push the block in that column</p></div>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
+  </div>
+  <div class="stepper" id="stepper"></div>
+</div>
+<script src="data.js"></script>
+<script src="clip.js"></script>
+<script>
+  const D = CLIP_DATA, S = D.steps, NS = S.length;
+  // the demo's starting position: your (ochre) stones at the bottom of column 3, the model's (blue) in columns 0 and 6
+  const C = 7, R = 6, cell = 46, ox = 19, oy = 44, rad = 18;
+  const stones = [[3, 0, "o"], [3, 1, "o"], [3, 2, "o"], [0, 0, "b"], [6, 0, "b"]];
+  const svg = $("#board"), cx = (c) => ox + cell * c + cell / 2, cy = (r) => oy + cell * (R - 1 - r) + cell / 2;
+  let h = `<rect x="${ox - 6}" y="${oy - 6}" width="${C * cell + 12}" height="${R * cell + 12}" rx="10" fill="#e9ecee"/>`;
+  for (let c = 0; c < C; c++) {
+    h += `<circle id="lamp${c}" cx="${cx(c)}" cy="18" r="9" fill="#fff" stroke="#e3c9bf" stroke-width="2"/>`;
+    for (let r = 0; r < R; r++) h += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${rad}" fill="#fff"/>`;
+  }
+  for (const [c, r, p] of stones) h += `<circle cx="${cx(c)}" cy="${cy(r)}" r="${rad}" fill="${p === "o" ? "#d09017" : "#2563b0"}" stroke="${p === "o" ? "#8a5f0c" : "#1c4f8f"}" stroke-width="2"/>`;
+  h += `<circle id="block" cx="${cx(3)}" cy="${cy(3)}" r="${rad}" fill="#2563b0" stroke="#1c4f8f" stroke-width="2"/>`;
+  svg.innerHTML = h;
+  const block = $("#block"), lamp = $("#lamp3");
+  $("#dots").innerHTML = "<i></i>".repeat(20);
+  const dots = [...document.querySelectorAll("#dots i")], parts = [...document.querySelectorAll(".part")];
+  const setStep = stepper($("#stepper"), S.map((s) => s.label));
+  const pills = [...document.querySelectorAll(".pill")], move = cursor($("#stage"));
+  $("#note").textContent = `Held-out games: ${fmt(D.n_vertical)} vertical threats and ${fmt(D.n_other)} ordinary positions. A part is switched off by setting it to its average.`;
+
+  const FIRST = 2.6, STEP = 3.1, HOLD = 1.2;
+  const CLIP = { duration: FIRST + (NS - 1) * STEP + HOLD, render(t) {
+    let i, k, local;
+    if (t < FIRST) { i = 0; local = t; k = 1; } else { i = Math.min(NS - 1, 1 + Math.floor((t - FIRST) / STEP)); local = t - FIRST - (i - 1) * STEP; k = ease(local / .7); }
+    const prev = Math.max(0, i - 1), cur = S[i], was = i === 0 ? S[0] : S[prev];
+    const v = lerp(was.vertical, cur.vertical, k), o = lerp(was.other, cur.other, k);
+    $("#h1").textContent = Math.round(100 * v);
+    $("#h2").textContent = Math.round(100 * o);
+    // the model's block stone drops in at the start; it turns to a dashed outline while a part is off
+    const drop = i === 0 ? ease(clamp((t - .5) / .6)) : 1;
+    block.setAttribute("cy", lerp(-30, cy(3), drop).toFixed(1));
+    const offAmt = i === 0 ? 0 : (prev === 0 ? k : 1);
+    block.setAttribute("fill", `rgba(37,99,176,${(1 - .85 * offAmt).toFixed(2)})`);
+    block.setAttribute("stroke-dasharray", offAmt > .5 ? "5 4" : "none");
+    const alarmsOn = cur.part !== "readout" ? 1 : 1 - k, glow = i === 0 ? drop : 1;
+    lamp.setAttribute("fill", `rgba(201,80,58,${(.9 * alarmsOn * glow).toFixed(2)})`);
+    const nOn = Math.round(20 * v);
+    dots.forEach((d, j) => d.classList.toggle("on", j < nOn));
+    $("#dcap").textContent = `${nOn} of every 20 vertical threats blocked`;
+    parts.forEach((p) => {
+      const off = p.dataset.part === cur.part, a = off ? k : (p.dataset.part === was.part && i > 0 ? 1 - k : 0);
+      p.style.opacity = (1 - .45 * a).toFixed(2);
+      p.style.borderColor = a > .5 ? "var(--terra)" : "var(--rule)";
+      p.querySelector(".off").style.opacity = a.toFixed(2);
+    });
+    setStep(i);
+    if (i === 0) move(pills[0], pills[0], 1, -1); else move(pills[prev], pills[i], clamp(local / .45), local - .45);
+  } };
+</script></body></html>
